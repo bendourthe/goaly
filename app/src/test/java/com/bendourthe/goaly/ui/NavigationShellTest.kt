@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.bendourthe.goaly.domain.model.ThemeMode
 import com.bendourthe.goaly.fakes.FakeSettingsRepository
@@ -42,7 +43,7 @@ class NavigationShellTest {
             }
         }
 
-        compose.onNodeWithText("Your week, as a dial").assertIsDisplayed()
+        compose.onNodeWithText("Add a category").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rituals").performClick()
         compose.onNodeWithText("Guided reviews").assertIsDisplayed()
         compose.onNodeWithText("Progress").performClick()

@@ -232,4 +232,38 @@
     <string name="skip_invalid_settings">settings out of range</string>
     <string name="skip_missing_reference">refers to something missing</string>
     <string name="skip_invalid_date">unreadable date</string>
+
+    <!-- Dial -->
+    <string name="dial_status_empty">No goals yet</string>
+    <string name="dial_of_target">of target</string>
+    <string name="dial_of_floor">of floor</string>
+    <string name="dial_percent">%1$d%%</string>
+    <plurals name="dial_streak">
+        <item quantity="one">%1$d-week streak</item>
+        <item quantity="other">%1$d-week streak</item>
+    </plurals>
+    <string name="dial_xp">%1$d XP</string>
+    <string name="dial_mode_target">Target</string>
+    <string name="dial_mode_floor">Floor</string>
+    <string name="dial_shield_last_week">Last week was a floor shield week</string>
+    <string name="dial_daily_pulse_title">Daily Pulse</string>
+    <string name="dial_daily_pulse_body">Thirty seconds on today\'s inputs.</string>
+    <string name="dial_daily_pulse_done">Done for today. Review it any time.</string>
+    <string name="dial_weekly_later">Weekly ritual arrives in v0.2</string>
+    <string name="dial_due_today">Due today</string>
+    <string name="dial_nothing_due">Nothing due today.</string>
+    <string name="dial_this_week">This week</string>
+    <string name="dial_logged">Logged %1$s. +%2$d XP</string>
+    <string name="dial_log_minimum">Log minimum version</string>
+    <string name="dial_add_category">Add a category</string>
+    <string name="dial_empty_body">Add a category to see your week as a dial.</string>
+    <string name="dial_cd_segment">%1$s, %2$d of %3$d, %4$s</string>
+    <string name="dial_cd_unscored">%1$s, not scored</string>
+    <string name="dial_rejected">That metric cannot be logged right now.</string>
+    <string name="dial_floor_failed">Floor mode could not be changed.</string>
+    <string name="dial_load_failed">Your week could not be loaded.</string>
+    <string name="dial_retry">Retry</string>
+    <string name="sheet_log">Log</string>
+    <string name="sheet_remove_last">Remove last log</string>
+    <string name="sheet_progress">%1$d of %2$d</string>
 </resources>

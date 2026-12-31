@@ -31,6 +31,8 @@ import com.bendourthe.goaly.R
 import com.bendourthe.goaly.ui.components.GoalyTopBar
 import com.bendourthe.goaly.ui.components.PlaceholderPanel
 import com.bendourthe.goaly.ui.data.DataSection
+import com.bendourthe.goaly.ui.dial.DialScreen
+import com.bendourthe.goaly.ui.dial.DialViewModel
 import com.bendourthe.goaly.ui.data.DataViewModel
 import com.bendourthe.goaly.ui.goals.ArchivedScreen
 import com.bendourthe.goaly.ui.goals.ArchivedViewModel
@@ -95,7 +97,11 @@ fun GoalyNavHost(
             popExitTransition = { GoalyMotion.tabExit(reduceMotion) },
         ) {
             composable<DialRoute> {
-                TabPlaceholder(R.drawable.ic_nav_dial_outlined, R.string.tab_dial, R.string.placeholder_dial_title, R.string.placeholder_dial_body, "v0.1")
+                DialScreen(
+                    viewModel = viewModel<DialViewModel>(factory = factory),
+                    onStartDailyPulse = { navController.navigate(DailyPulseRoute) },
+                    onAddCategory = { navController.selectTab(TopTab.GOALS) },
+                )
             }
             composable<RitualsRoute> {
                 TabPlaceholder(R.drawable.ic_nav_rituals_outlined, R.string.tab_rituals, R.string.placeholder_rituals_title, R.string.placeholder_rituals_body, "v0.2")

@@ -7,6 +7,7 @@ import com.bendourthe.goaly.AppGraph
 import androidx.lifecycle.createSavedStateHandle
 import androidx.navigation.toRoute
 import com.bendourthe.goaly.ui.data.DataViewModel
+import com.bendourthe.goaly.ui.dial.DialViewModel
 import com.bendourthe.goaly.ui.goals.ArchivedViewModel
 import com.bendourthe.goaly.ui.goals.CategoryEditorViewModel
 import com.bendourthe.goaly.ui.goals.GoalsViewModel
@@ -22,6 +23,7 @@ fun AppGraph.viewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
     initializer { SettingsViewModel(settingsRepository, logRepository) }
     initializer { GoalsViewModel(goalRepository, observeDialState, now = { weekCalendar.now() }) }
     initializer { ArchivedViewModel(goalRepository, logRepository) }
+    initializer { DialViewModel(observeDialState, quickLog, goalRepository, logRepository, ritualRepository, weekRepository, weekCalendar) }
     initializer { DataViewModel(backupRepository, importFile, Dispatchers.IO) }
     initializer { OnboardingViewModel(settingsRepository, templateSource, importFile, Dispatchers.IO) }
     initializer {

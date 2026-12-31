@@ -7,7 +7,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 
 ## v0.1.0
 
-**Summary**: 3 open (2 WN, 1 QG), 1 closed (MT-1).
+**Summary**: 4 open (2 WN, 1 QG, 1 MT), 1 closed (MT-1).
 
 ### Open
 
@@ -26,8 +26,14 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 - **[WN-2] Unused resources until later phases**
   - Source phase: Phase 5
   - Plan reference: T023
-  - Reason: `UnusedResources` lint warnings (16 after Phase 5, 14 after Phase 6) for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
+  - Reason: `UnusedResources` lint warnings (16 after Phase 5, 14 after Phase 6, 10 after Phase 8) for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
   - Suggested next step: Phase 10 confirms the count is 0 or removes what stayed unused.
+
+- **[MT-2] No Robolectric Compose test for the quick-log chip tap**
+  - Source phase: Phase 8
+  - Plan reference: T035 (planned `DialScreenTest`, cut-line item 2)
+  - Reason: under Robolectric the chip tap never reached the `combinedClickable` (no haptic call, no stored log), even after scrolling it into view; three iterations did not resolve it. Quick log, undo, the double-tap guard, and the Floor toggle are covered by `DialViewModelTest`, and the chip tap, snackbar, Undo, and Floor ring were observed on the emulator.
+  - Suggested next step: retry as an instrumented test on the emulator in Phase 10, or with an explicit Robolectric device size (`@Config(qualifiers = "w411dp-h891dp")`) and `performTouchInput { click() }`.
 
 ### Closed
 

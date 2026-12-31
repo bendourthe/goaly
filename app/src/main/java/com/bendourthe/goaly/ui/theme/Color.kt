@@ -33,6 +33,8 @@ val GoalyDarkColors: ColorScheme = darkColorScheme(
     outlineVariant = Color(0xFF222732),
     inverseSurface = Color(0xFFF2F4F7),
     inverseOnSurface = Color(0xFF0A0C0F),
+    // Snackbar actions sit on inverseSurface; Material's default here is purple, which the spec rules out.
+    inversePrimary = Color(0xFF3D805E),
     error = Color(0xFFD96B52),
     onError = Color(0xFF0A0C0F),
     scrim = Color(0xFF000000),
@@ -61,6 +63,7 @@ val GoalyLightColors: ColorScheme = lightColorScheme(
     outlineVariant = Color(0xFFE4E2DC),
     inverseSurface = Color(0xFF14171C),
     inverseOnSurface = Color(0xFFF6F5F2),
+    inversePrimary = Color(0xFF5FA682),
     error = Color(0xFFBA4E36),
     onError = Color(0xFFFFFFFF),
     scrim = Color(0xFF000000),
