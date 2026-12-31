@@ -15,6 +15,9 @@ import com.bendourthe.goaly.ui.goals.MetricEditorViewModel
 import com.bendourthe.goaly.ui.navigation.CategoryEditorRoute
 import com.bendourthe.goaly.ui.navigation.MetricEditorRoute
 import com.bendourthe.goaly.ui.onboarding.OnboardingViewModel
+import com.bendourthe.goaly.ui.progress.ProgressViewModel
+import com.bendourthe.goaly.ui.rituals.RitualsViewModel
+import com.bendourthe.goaly.ui.rituals.dailypulse.DailyPulseViewModel
 import com.bendourthe.goaly.ui.settings.SettingsViewModel
 import kotlinx.coroutines.Dispatchers
 
@@ -25,6 +28,9 @@ fun AppGraph.viewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
     initializer { ArchivedViewModel(goalRepository, logRepository) }
     initializer { DialViewModel(observeDialState, quickLog, goalRepository, logRepository, ritualRepository, weekRepository, weekCalendar) }
     initializer { DataViewModel(backupRepository, importFile, Dispatchers.IO) }
+    initializer { DailyPulseViewModel(buildDailyPulse, completeDailyPulse, now = { weekCalendar.now() }, saved = createSavedStateHandle()) }
+    initializer { RitualsViewModel(ritualRepository, logRepository, weekCalendar) }
+    initializer { ProgressViewModel(observeDialState) }
     initializer { OnboardingViewModel(settingsRepository, templateSource, importFile, Dispatchers.IO) }
     initializer {
         val route = createSavedStateHandle().toRoute<CategoryEditorRoute>()

@@ -7,7 +7,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 
 ## v0.1.0
 
-**Summary**: 4 open (2 WN, 1 QG, 1 MT), 1 closed (MT-1).
+**Summary**: 3 open (1 WN, 1 QG, 1 MT), 2 closed (MT-1, WN-2).
 
 ### Open
 
@@ -23,12 +23,6 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
   - Reason: `status_snapshot.py` refused to build a snapshot for this run: each attempt required another internal field (`started_at`, then a continuation id), so the standard status report could not be rendered. Plain status notes are used instead.
   - Suggested next step: check the snapshot tool's overlay schema against `references/status-snapshot.json` in the Nexus-Hub skill and fix whichever is out of date; retry at the next phase boundary.
 
-- **[WN-2] Unused resources until later phases**
-  - Source phase: Phase 5
-  - Plan reference: T023
-  - Reason: `UnusedResources` lint warnings (16 after Phase 5, 14 after Phase 6, 10 after Phase 8) for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
-  - Suggested next step: Phase 10 confirms the count is 0 or removes what stayed unused.
-
 - **[MT-2] No Robolectric Compose test for the quick-log chip tap**
   - Source phase: Phase 8
   - Plan reference: T035 (planned `DialScreenTest`, cut-line item 2)
@@ -36,6 +30,12 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
   - Suggested next step: retry as an instrumented test on the emulator in Phase 10, or with an explicit Robolectric device size (`@Config(qualifiers = "w411dp-h891dp")`) and `performTouchInput { click() }`.
 
 ### Closed
+
+- **[WN-2] Unused resources until later phases** (closed in Phase 9: the 13 resources left unused after the placeholders were retired were removed; lint reports 0 `UnusedResources`)
+  - Source phase: Phase 5
+  - Plan reference: T023
+  - Reason: `UnusedResources` lint warnings (16 after Phase 5, 14 after Phase 6, 10 after Phase 8) for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
+  - Suggested next step: Phase 10 confirms the count is 0 or removes what stayed unused.
 
 - **[MT-1] Consecutive DataStore writes not covered by a local unit test** (closed in Phase 5: four consecutive theme writes and a relaunch verified on the emulator)
   - Source phase: Phase 2

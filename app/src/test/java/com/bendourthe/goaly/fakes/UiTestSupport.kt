@@ -15,7 +15,9 @@ import com.bendourthe.goaly.domain.repository.TransactionRunner
 import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
 import com.bendourthe.goaly.domain.time.WeekCalendar
+import com.bendourthe.goaly.domain.usecase.BuildDailyPulse
 import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.CompleteDailyPulse
 import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
@@ -46,6 +48,8 @@ class TestAppGraph(val graph: TestGraph = TestGraph()) : AppGraph {
     override val observeDialState: ObserveDialState get() = graph.observeDialState
     override val importFile: ImportFile = ImportFile(graph.backup, graph.settings, Dispatchers.Unconfined)
     override val incomingFiles: IncomingFiles = IncomingFiles()
+    override val buildDailyPulse: BuildDailyPulse = BuildDailyPulse(graph.goals, graph.logs, graph.rituals, graph.calendar)
+    override val completeDailyPulse: CompleteDailyPulse = CompleteDailyPulse(graph.logs, graph.rituals, transactionRunner, graph.calendar)
 }
 
 /** Records haptic calls so tests can assert the feedback a gesture produced. */

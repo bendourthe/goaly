@@ -10,7 +10,9 @@ import com.bendourthe.goaly.domain.repository.TransactionRunner
 import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
 import com.bendourthe.goaly.domain.time.WeekCalendar
+import com.bendourthe.goaly.domain.usecase.BuildDailyPulse
 import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.CompleteDailyPulse
 import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
@@ -35,5 +37,7 @@ interface AppGraph {
     val quickLog: QuickLog
     val observeDialState: ObserveDialState
     val importFile: ImportFile
+    val buildDailyPulse: BuildDailyPulse
+    val completeDailyPulse: CompleteDailyPulse
     val incomingFiles: IncomingFiles
 }

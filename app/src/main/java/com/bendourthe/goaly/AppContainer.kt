@@ -21,7 +21,9 @@ import com.bendourthe.goaly.domain.repository.TransactionRunner
 import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
 import com.bendourthe.goaly.domain.time.WeekCalendar
+import com.bendourthe.goaly.domain.usecase.BuildDailyPulse
 import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.CompleteDailyPulse
 import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
@@ -72,6 +74,10 @@ class AppContainer(
     override val importFile: ImportFile by lazy { ImportFile(backupRepository, settingsRepository, Dispatchers.IO) }
 
     override val incomingFiles: IncomingFiles = IncomingFiles()
+
+    override val buildDailyPulse: BuildDailyPulse by lazy { BuildDailyPulse(goalRepository, logRepository, ritualRepository, weekCalendar) }
+
+    override val completeDailyPulse: CompleteDailyPulse by lazy { CompleteDailyPulse(logRepository, ritualRepository, transactionRunner, weekCalendar) }
 
     override val observeDialState: ObserveDialState by lazy {
         ObserveDialState(goalRepository, logRepository, weekRepository, xpRepository, settingsRepository, closeWeeks, weekCalendar)

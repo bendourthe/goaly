@@ -45,7 +45,7 @@ class NavigationShellTest {
 
         compose.onNodeWithText("Add a category").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Rituals").performClick()
-        compose.onNodeWithText("Guided reviews").assertIsDisplayed()
+        compose.onNodeWithText("Weekly Telemetry").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Progress").performClick()
         compose.onNodeWithText("The long view").assertIsDisplayed()
         compose.onNodeWithText("Goals").performClick()

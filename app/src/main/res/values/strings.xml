@@ -13,16 +13,8 @@
 
     <!-- Placeholders -->
     <string name="placeholder_arrives_in">Arrives in %1$s</string>
-    <string name="placeholder_dial_title">Your week, as a dial</string>
-    <string name="placeholder_dial_body">Each goal category becomes one segment that fills as you log the inputs you control.</string>
-    <string name="placeholder_rituals_title">Guided reviews</string>
-    <string name="placeholder_rituals_body">Short card flows for the day, the week, the month, and the quarter.</string>
     <string name="placeholder_progress_title">The long view</string>
     <string name="placeholder_progress_body">A 52-week matrix, trends, and milestones, once you have a few weeks of history.</string>
-    <string name="placeholder_goals_title">Your goals</string>
-    <string name="placeholder_goals_body">Categories and the metrics inside them. Everything here is yours to rename, reorder, or archive.</string>
-    <string name="placeholder_daily_pulse_title">Daily Pulse</string>
-    <string name="placeholder_daily_pulse_body">A thirty-second check-in on today\'s inputs.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -61,7 +53,6 @@
     <string name="counter_decrease">Decrease</string>
     <string name="counter_increase">Increase</string>
     <string name="cd_selected">Selected</string>
-    <string name="error_generic">Something went wrong. Try again.</string>
 
     <!-- Goals -->
     <string name="action_undo">Undo</string>
@@ -224,7 +215,6 @@
     <string name="problem_newer_version">This file was made by a newer version of Goaly. Update the app to open it.</string>
     <string name="problem_not_a_backup">This file is a blueprint, not a backup. Use Import blueprint instead.</string>
     <string name="problem_write_failed">The file could not be read or saved. Nothing was changed.</string>
-    <string name="problem_unreadable">Could not open that file.</string>
     <string name="skip_unknown_type">unknown metric type</string>
     <string name="skip_unknown_role">unknown role</string>
     <string name="skip_unknown_cadence">unknown cadence</string>
@@ -266,4 +256,58 @@
     <string name="sheet_log">Log</string>
     <string name="sheet_remove_last">Remove last log</string>
     <string name="sheet_progress">%1$d of %2$d</string>
+
+    <!-- Daily Pulse -->
+    <string name="pulse_title">Daily Pulse</string>
+    <string name="pulse_step_count">%1$d / %2$d</string>
+    <string name="pulse_next">Next</string>
+    <string name="pulse_finish">Finish</string>
+    <string name="pulse_done">Done</string>
+    <string name="pulse_sessions_title">Today\'s sessions</string>
+    <string name="pulse_sessions_body">How did each one go?</string>
+    <string name="pulse_answer_done">Done</string>
+    <string name="pulse_answer_minimum">Minimum</string>
+    <string name="pulse_answer_not_today">Not today</string>
+    <string name="pulse_logged_elsewhere">Already logged today</string>
+    <string name="pulse_swap_later">Swap day arrives in v0.3</string>
+    <string name="pulse_habits_title">Habit wins</string>
+    <string name="pulse_habits_body">Tap each one you did today.</string>
+    <string name="pulse_reflection_title">Quick reflection</string>
+    <string name="pulse_reflection_body">Optional. Skip it if nothing stood out.</string>
+    <string name="pulse_reflection_context">Context</string>
+    <string name="pulse_reflection_measure">Measure</string>
+    <string name="pulse_reflection_adjustment">Next time</string>
+    <string name="pulse_summary_title">Logged for today</string>
+    <string name="pulse_summary_xp">+%1$d XP</string>
+    <string name="pulse_summary_repeat">Today\'s check-in was already counted. Your logs are updated.</string>
+    <string name="pulse_save_failed">Your check-in could not be saved. Try again.</string>
+    <string name="pulse_retry">Try again</string>
+    <string name="pulse_discard_title">Leave the check-in</string>
+    <string name="pulse_discard_body">Your answers on these cards will not be saved.</string>
+    <string name="pulse_leave">Leave</string>
+
+    <!-- Rituals tab -->
+    <string name="rituals_daily_today_open">Not done yet today.</string>
+    <string name="rituals_daily_today_done">Done today.</string>
+    <string name="rituals_start">Start</string>
+    <string name="rituals_review">Review</string>
+    <string name="rituals_weekly_title">Weekly Telemetry</string>
+    <string name="rituals_weekly_body">One card per category: target or floor, a few ratings, and a verdict.</string>
+    <string name="rituals_monthly_title">Monthly Friction Audit</string>
+    <string name="rituals_monthly_body">Readings against baseline, and the one change that removes a miss.</string>
+    <string name="rituals_quarterly_title">Quarterly Calibration</string>
+    <string name="rituals_quarterly_body">Keep, tweak, or kill each metric based on what moved.</string>
+    <string name="rituals_log_reflection">Log a reflection</string>
+    <string name="rituals_history">History</string>
+    <string name="rituals_history_empty">Completed check-ins and reflections appear here.</string>
+    <string name="rituals_history_pulse">Daily Pulse</string>
+    <string name="rituals_reflection_saved">Reflection saved.</string>
+
+    <!-- Progress tab -->
+    <string name="progress_total_xp">Total XP</string>
+    <string name="progress_streak">Current streak</string>
+    <plurals name="progress_weeks">
+        <item quantity="one">%1$d week</item>
+        <item quantity="other">%1$d weeks</item>
+    </plurals>
 </resources>
