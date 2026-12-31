@@ -1,0 +1,109 @@
+{
+  "format": "goaly.blueprint",
+  "schemaVersion": 1,
+  "minReaderVersion": 1,
+  "name": "Balanced Week",
+  "description": "Movement, deep work, and recovery, with a lighter floor for busy weeks.",
+  "categories": [
+    {
+      "key": "movement",
+      "name": "Movement",
+      "description": "Training you schedule and show up for.",
+      "iconKey": "strength",
+      "accentKey": "SAGE_EMERALD",
+      "metrics": [
+        {
+          "key": "strength",
+          "title": "Strength session",
+          "role": "LEADING_INPUT",
+          "type": "SCHEDULED_ACTIVITY",
+          "cadence": "WEEKLY",
+          "targetCount": 3,
+          "floorCount": 1,
+          "slots": [
+            { "key": "strength-mon", "dayOfWeek": "MONDAY", "start": "07:00", "durationMinutes": 60, "location": "Gym", "flexSwapDays": ["TUESDAY"] },
+            { "key": "strength-wed", "dayOfWeek": "WEDNESDAY", "start": "07:00", "durationMinutes": 60, "location": "Gym", "flexSwapDays": ["THURSDAY"] },
+            { "key": "strength-fri", "dayOfWeek": "FRIDAY", "start": "07:00", "durationMinutes": 60, "location": "Gym", "flexSwapDays": ["SATURDAY"] }
+          ]
+        },
+        {
+          "key": "resting-hr",
+          "title": "Resting heart rate",
+          "role": "LAGGING_TELEMETRY",
+          "type": "NUMERIC_TRACKER",
+          "cadence": "MONTHLY",
+          "unit": "bpm",
+          "baseline": 62,
+          "target": 56,
+          "direction": "LOWER_IS_BETTER"
+        }
+      ]
+    },
+    {
+      "key": "deep-work",
+      "name": "Deep Work",
+      "description": "Protected blocks for work that needs full attention.",
+      "iconKey": "work",
+      "accentKey": "SLATE_BLUE",
+      "metrics": [
+        {
+          "key": "focus-blocks",
+          "title": "Focus block",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "WEEKLY",
+          "targetCount": 5,
+          "floorCount": 2
+        },
+        {
+          "key": "ship-project",
+          "title": "Ship the quarter project",
+          "role": "LEADING_INPUT",
+          "type": "MILESTONE_PROJECT",
+          "cadence": "QUARTERLY",
+          "milestoneStatus": "ON_TRACK",
+          "tasks": [
+            { "key": "scope", "title": "Write the one-page scope" },
+            { "key": "draft", "title": "Finish the first working draft" },
+            { "key": "review", "title": "Get feedback from one reviewer" }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "recovery",
+      "name": "Recovery",
+      "description": "Sleep and rest that make the rest possible.",
+      "iconKey": "sleep",
+      "accentKey": "MUTED_PLUM",
+      "metrics": [
+        {
+          "key": "lights-out",
+          "title": "Lights out by 23:00",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "WEEKLY",
+          "targetCount": 5,
+          "floorCount": 3
+        },
+        {
+          "key": "energy",
+          "title": "Energy rating",
+          "role": "LAGGING_TELEMETRY",
+          "type": "NUMERIC_TRACKER",
+          "cadence": "WEEKLY",
+          "direction": "HIGHER_IS_BETTER",
+          "scaleMin": 1,
+          "scaleMax": 5
+        },
+        {
+          "key": "friction",
+          "title": "Friction notes",
+          "role": "LEADING_INPUT",
+          "type": "EVENT_MICRO_LOG",
+          "cadence": "WEEKLY"
+        }
+      ]
+    }
+  ]
+}

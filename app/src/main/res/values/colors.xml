@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="canvas">#FFF6F5F2</color>
+    <color name="canvas_dark">#FF0A0C0F</color>
+    <color name="launcher_background">#FF0A0C0F</color>
+    <color name="launcher_mark">#FFF2F4F7</color>
+</resources>

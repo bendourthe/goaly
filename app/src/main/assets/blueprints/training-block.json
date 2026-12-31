@@ -1,0 +1,88 @@
+{
+  "format": "goaly.blueprint",
+  "schemaVersion": 1,
+  "minReaderVersion": 1,
+  "name": "Training Block",
+  "description": "A steady running base with mobility work and simple readiness checks.",
+  "categories": [
+    {
+      "key": "running",
+      "name": "Running",
+      "description": "Easy miles and one longer run each week.",
+      "iconKey": "run",
+      "accentKey": "BURNT_AMBER",
+      "metrics": [
+        {
+          "key": "easy-runs",
+          "title": "Easy run",
+          "role": "LEADING_INPUT",
+          "type": "SCHEDULED_ACTIVITY",
+          "cadence": "WEEKLY",
+          "targetCount": 3,
+          "floorCount": 2,
+          "slots": [
+            { "key": "run-tue", "dayOfWeek": "TUESDAY", "start": "06:30", "durationMinutes": 40, "location": "River loop", "flexSwapDays": ["WEDNESDAY"] },
+            { "key": "run-thu", "dayOfWeek": "THURSDAY", "start": "06:30", "durationMinutes": 40, "location": "River loop", "flexSwapDays": ["FRIDAY"] },
+            { "key": "run-sat", "dayOfWeek": "SATURDAY", "start": "08:00", "durationMinutes": 75, "location": "Park trail", "flexSwapDays": ["SUNDAY"] }
+          ]
+        },
+        {
+          "key": "weekly-distance",
+          "title": "Weekly distance",
+          "role": "LAGGING_TELEMETRY",
+          "type": "NUMERIC_TRACKER",
+          "cadence": "WEEKLY",
+          "unit": "km",
+          "baseline": 15,
+          "target": 30,
+          "direction": "HIGHER_IS_BETTER"
+        }
+      ]
+    },
+    {
+      "key": "mobility",
+      "name": "Mobility",
+      "description": "Short sessions that keep training sustainable.",
+      "iconKey": "yoga",
+      "accentKey": "DEEP_TEAL",
+      "metrics": [
+        {
+          "key": "mobility-session",
+          "title": "Mobility session",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "WEEKLY",
+          "targetCount": 4,
+          "floorCount": 2
+        },
+        {
+          "key": "soreness",
+          "title": "Soreness",
+          "role": "LAGGING_TELEMETRY",
+          "type": "NUMERIC_TRACKER",
+          "cadence": "WEEKLY",
+          "direction": "LOWER_IS_BETTER",
+          "scaleMin": 1,
+          "scaleMax": 5
+        }
+      ]
+    },
+    {
+      "key": "fuel",
+      "name": "Fuel",
+      "description": "Water and food that support the training.",
+      "iconKey": "water",
+      "accentKey": "OCHRE_GOLD",
+      "metrics": [
+        {
+          "key": "water",
+          "title": "Two litres of water",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "DAILY",
+          "targetCount": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "format": "goaly.blueprint",
+  "schemaVersion": 1,
+  "minReaderVersion": 1,
+  "name": "Creative Practice",
+  "description": "Regular making, small public releases, and notes on what got in the way.",
+  "categories": [
+    {
+      "key": "writing",
+      "name": "Writing",
+      "description": "Words on the page, most days.",
+      "iconKey": "write",
+      "accentKey": "TERRACOTTA_CORAL",
+      "metrics": [
+        {
+          "key": "writing-session",
+          "title": "Writing session",
+          "role": "LEADING_INPUT",
+          "type": "SCHEDULED_ACTIVITY",
+          "cadence": "WEEKLY",
+          "targetCount": 4,
+          "floorCount": 2,
+          "slots": [
+            { "key": "write-mon", "dayOfWeek": "MONDAY", "start": "06:00", "durationMinutes": 45, "location": "Desk", "flexSwapDays": ["TUESDAY"] },
+            { "key": "write-wed", "dayOfWeek": "WEDNESDAY", "start": "06:00", "durationMinutes": 45, "location": "Desk", "flexSwapDays": ["THURSDAY"] },
+            { "key": "write-fri", "dayOfWeek": "FRIDAY", "start": "06:00", "durationMinutes": 45, "location": "Desk", "flexSwapDays": ["SATURDAY"] },
+            { "key": "write-sun", "dayOfWeek": "SUNDAY", "start": "09:00", "durationMinutes": 60, "location": "Library", "flexSwapDays": ["SATURDAY"] }
+          ]
+        },
+        {
+          "key": "words",
+          "title": "Words written",
+          "role": "LAGGING_TELEMETRY",
+          "type": "NUMERIC_TRACKER",
+          "cadence": "WEEKLY",
+          "unit": "words",
+          "baseline": 1500,
+          "target": 4000,
+          "direction": "HIGHER_IS_BETTER"
+        }
+      ]
+    },
+    {
+      "key": "sketching",
+      "name": "Sketching",
+      "description": "Quick studies that keep the hand loose.",
+      "iconKey": "palette",
+      "accentKey": "OCHRE_GOLD",
+      "metrics": [
+        {
+          "key": "sketch",
+          "title": "Sketch",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "WEEKLY",
+          "targetCount": 5,
+          "floorCount": 2
+        }
+      ]
+    },
+    {
+      "key": "publishing",
+      "name": "Publishing",
+      "description": "Finishing small pieces and sharing them.",
+      "iconKey": "flag",
+      "accentKey": "BRUSHED_TITANIUM",
+      "metrics": [
+        {
+          "key": "share",
+          "title": "Share one finished piece",
+          "role": "LEADING_INPUT",
+          "type": "COUNTER_HABIT",
+          "cadence": "WEEKLY",
+          "targetCount": 1
+        },
+        {
+          "key": "zine",
+          "title": "Release the season zine",
+          "role": "LEADING_INPUT",
+          "type": "MILESTONE_PROJECT",
+          "cadence": "QUARTERLY",
+          "milestoneStatus": "ON_TRACK",
+          "tasks": [
+            { "key": "select", "title": "Pick twelve pieces" },
+            { "key": "layout", "title": "Lay out the pages" },
+            { "key": "print", "title": "Print a first run of twenty" }
+          ]
+        },
+        {
+          "key": "blockers",
+          "title": "What got in the way",
+          "role": "LEADING_INPUT",
+          "type": "EVENT_MICRO_LOG",
+          "cadence": "WEEKLY"
+        }
+      ]
+    }
+  ]
+}

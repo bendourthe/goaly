@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 9 to 11 backup rules; Android 12+ uses data_extraction_rules.xml with the same scope. -->
+<full-backup-content>
+    <include domain="database" path="goaly.db" />
+    <include domain="file" path="datastore/settings.preferences_pb" />
+</full-backup-content>
