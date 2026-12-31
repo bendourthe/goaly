@@ -2,6 +2,7 @@ package com.bendourthe.goaly.fakes
 
 import androidx.test.core.app.ApplicationProvider
 import com.bendourthe.goaly.AppGraph
+import com.bendourthe.goaly.IncomingFiles
 import com.bendourthe.goaly.data.blueprint.AssetTemplateSource
 import com.bendourthe.goaly.data.db.RoomTransactionRunner
 import com.bendourthe.goaly.domain.repository.BackupRepository
@@ -15,6 +16,7 @@ import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
 import com.bendourthe.goaly.domain.time.WeekCalendar
 import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
 import com.bendourthe.goaly.ui.theme.GoalyHaptics
@@ -42,6 +44,8 @@ class TestAppGraph(val graph: TestGraph = TestGraph()) : AppGraph {
     override val closeWeeks: CloseWeeks get() = graph.closeWeeks
     override val quickLog: QuickLog get() = graph.quickLog
     override val observeDialState: ObserveDialState get() = graph.observeDialState
+    override val importFile: ImportFile = ImportFile(graph.backup, graph.settings, Dispatchers.Unconfined)
+    override val incomingFiles: IncomingFiles = IncomingFiles()
 }
 
 /** Records haptic calls so tests can assert the feedback a gesture produced. */

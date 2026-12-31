@@ -25,9 +25,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object DailyPulseRoute
 
-@Serializable data class CategoryEditorRoute(val categoryId: Long? = null)
+@Serializable data class CategoryEditorRoute(val categoryId: Long? = null, val onboarding: Boolean = false)
 
-@Serializable data class MetricEditorRoute(val categoryId: Long, val metricId: Long? = null)
+@Serializable data class MetricEditorRoute(val categoryId: Long, val metricId: Long? = null, val onboarding: Boolean = false)
 
 /** The four bottom tabs, in order. */
 enum class TopTab(

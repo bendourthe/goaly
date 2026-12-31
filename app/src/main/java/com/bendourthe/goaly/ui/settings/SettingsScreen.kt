@@ -38,14 +38,14 @@ import com.bendourthe.goaly.ui.components.SegmentedControl
 import com.bendourthe.goaly.ui.theme.LocalGoalyHaptics
 
 /**
- * App settings: theme, haptics, week start. Phase 7 adds the Data section (export, import,
- * restore) through [extraSections].
+ * App settings: theme, haptics, week start, and the Data section (export, import, restore)
+ * supplied through [extraSections].
  */
 @Composable
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
-    extraSections: @Composable ColumnScope.() -> Unit = {},
+    extraSections: @Composable ColumnScope.(SnackbarHostState) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -105,7 +105,7 @@ fun SettingsScreen(
                     Text(stringResource(R.string.settings_week_start_locked), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            extraSections()
+            extraSections(snackbar)
             Spacer(Modifier.height(24.dp))
         }
     }

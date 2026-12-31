@@ -22,9 +22,11 @@ import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
 import com.bendourthe.goaly.domain.time.WeekCalendar
 import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
 import java.time.Clock
+import kotlinx.coroutines.Dispatchers
 
 /**
  * Builds every app-wide object once (manual dependency injection, MileStone pattern).
@@ -66,6 +68,10 @@ class AppContainer(
     override val closeWeeks: CloseWeeks by lazy { CloseWeeks(goalRepository, logRepository, weekRepository, weekCalendar) }
 
     override val quickLog: QuickLog by lazy { QuickLog(goalRepository, logRepository, weekCalendar) }
+
+    override val importFile: ImportFile by lazy { ImportFile(backupRepository, settingsRepository, Dispatchers.IO) }
+
+    override val incomingFiles: IncomingFiles = IncomingFiles()
 
     override val observeDialState: ObserveDialState by lazy {
         ObserveDialState(goalRepository, logRepository, weekRepository, xpRepository, settingsRepository, closeWeeks, weekCalendar)

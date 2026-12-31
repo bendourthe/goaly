@@ -184,4 +184,52 @@
     <string name="day_sun">Sun</string>
     <string name="action_ok">OK</string>
     <string name="action_remove">Remove</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_tagline">Track what you control. Adjust the rest.</string>
+    <string name="onboarding_week_start">Your week starts on</string>
+    <string name="onboarding_build_title">Build step by step</string>
+    <string name="onboarding_build_body">Create one category and its first metric. Add more any time.</string>
+    <string name="onboarding_template_title">Start from a template</string>
+    <string name="onboarding_template_body">Pick a ready-made set of goals and edit it to fit.</string>
+    <string name="onboarding_import_title">Import a blueprint or backup</string>
+    <string name="onboarding_import_body">Open a Goaly file from your device.</string>
+    <string name="templates_title">Templates</string>
+    <string name="templates_use">Use this template</string>
+
+    <!-- Data: import and export -->
+    <string name="settings_section_data">Data</string>
+    <string name="data_export_backup">Export backup</string>
+    <string name="data_export_backup_body">Everything, including history and settings.</string>
+    <string name="data_export_blueprint">Export blueprint</string>
+    <string name="data_export_blueprint_body">Your active goals without history, to share or reuse.</string>
+    <string name="data_import_blueprint">Import blueprint</string>
+    <string name="data_import_blueprint_body">Adds the file\'s goals after yours. Nothing is replaced.</string>
+    <string name="data_restore_backup">Restore backup</string>
+    <string name="data_restore_backup_body">Replaces all current data with the backup.</string>
+    <string name="data_exported">Saved.</string>
+    <string name="data_restore_title">Replace all data</string>
+    <string name="data_restore_body">In the backup: categories %1$d, metrics %2$d, logged entries %3$d.\nReplaced on this device: categories %4$d, logged entries %5$d.</string>
+    <string name="data_restore_confirm">Replace</string>
+    <string name="data_incoming_title">Open this Goaly file</string>
+    <string name="data_incoming_body">Import its goals, or restore it if it is a backup.</string>
+    <string name="data_incoming_open">Open</string>
+    <string name="report_title">Import finished</string>
+    <string name="report_added">Categories added: %1$d. Metrics added: %2$d.</string>
+    <string name="report_skipped_header">Skipped:</string>
+    <string name="report_skipped_item">%1$s: %2$s</string>
+    <string name="report_settings_error">Your data was restored, but the settings could not be saved.</string>
+    <string name="problem_not_goaly">This file is not a Goaly blueprint or backup.</string>
+    <string name="problem_too_large">This file is too large to be a Goaly file.</string>
+    <string name="problem_newer_version">This file was made by a newer version of Goaly. Update the app to open it.</string>
+    <string name="problem_not_a_backup">This file is a blueprint, not a backup. Use Import blueprint instead.</string>
+    <string name="problem_write_failed">The file could not be read or saved. Nothing was changed.</string>
+    <string name="problem_unreadable">Could not open that file.</string>
+    <string name="skip_unknown_type">unknown metric type</string>
+    <string name="skip_unknown_role">unknown role</string>
+    <string name="skip_unknown_cadence">unknown cadence</string>
+    <string name="skip_unknown_direction">unknown direction</string>
+    <string name="skip_invalid_settings">settings out of range</string>
+    <string name="skip_missing_reference">refers to something missing</string>
+    <string name="skip_invalid_date">unreadable date</string>
 </resources>

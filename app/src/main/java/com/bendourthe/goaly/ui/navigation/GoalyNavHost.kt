@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -25,9 +26,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.bendourthe.goaly.R
 import com.bendourthe.goaly.ui.components.GoalyTopBar
 import com.bendourthe.goaly.ui.components.PlaceholderPanel
+import com.bendourthe.goaly.ui.data.DataSection
+import com.bendourthe.goaly.ui.data.DataViewModel
 import com.bendourthe.goaly.ui.goals.ArchivedScreen
 import com.bendourthe.goaly.ui.goals.ArchivedViewModel
 import com.bendourthe.goaly.ui.goals.CategoryEditorScreen
@@ -37,10 +41,18 @@ import com.bendourthe.goaly.ui.goals.GoalsScreen
 import com.bendourthe.goaly.ui.goals.GoalsViewModel
 import com.bendourthe.goaly.ui.goals.MetricEditorScreen
 import com.bendourthe.goaly.ui.goals.MetricEditorViewModel
+import com.bendourthe.goaly.ui.onboarding.OnboardingScreen
+import com.bendourthe.goaly.ui.onboarding.OnboardingViewModel
+import com.bendourthe.goaly.ui.onboarding.TemplatePickerScreen
 import com.bendourthe.goaly.ui.settings.SettingsScreen
 import com.bendourthe.goaly.ui.settings.SettingsViewModel
 import com.bendourthe.goaly.ui.theme.GoalyMotion
 import com.bendourthe.goaly.ui.theme.LocalReduceMotion
+
+/** Leaves onboarding for the Dial and clears the back stack so Back does not return to it. */
+private fun NavHostController.finishOnboarding() {
+    navigate(DialRoute) { popUpTo(graph.id) { inclusive = true } }
+}
 
 private fun NavHostController.selectTab(tab: TopTab) {
     navigate(tab.route) {
@@ -58,6 +70,7 @@ private fun NavHostController.selectTab(tab: TopTab) {
 fun GoalyNavHost(
     factory: ViewModelProvider.Factory,
     modifier: Modifier = Modifier,
+    startDestination: Any = DialRoute,
     navController: NavHostController = rememberNavController(),
 ) {
     val reduceMotion = LocalReduceMotion.current
@@ -74,7 +87,7 @@ fun GoalyNavHost(
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = DialRoute,
+            startDestination = startDestination,
             modifier = Modifier.padding(padding),
             enterTransition = { GoalyMotion.pageEnter(reduceMotion) },
             exitTransition = { GoalyMotion.pageExit(reduceMotion) },
@@ -107,13 +120,51 @@ fun GoalyNavHost(
                 ArchivedScreen(viewModel = viewModel<ArchivedViewModel>(factory = factory), onBack = navController::popBackStack)
             }
             composable<CategoryEditorRoute> { entry ->
-                CategoryEditorScreen(viewModel = viewModel<CategoryEditorViewModel>(viewModelStoreOwner = entry, factory = factory), onDone = { navController.popBackStack() })
+                val route = entry.toRoute<CategoryEditorRoute>()
+                CategoryEditorScreen(
+                    viewModel = viewModel<CategoryEditorViewModel>(viewModelStoreOwner = entry, factory = factory),
+                    onDone = { savedId ->
+                        if (route.onboarding && savedId != null) {
+                            // The first category completes onboarding; continue straight to its first metric.
+                            navController.navigate(MetricEditorRoute(savedId, onboarding = true)) {
+                                popUpTo(navController.graph.id) { inclusive = true }
+                            }
+                        } else {
+                            navController.popBackStack()
+                        }
+                    },
+                )
             }
             composable<MetricEditorRoute> { entry ->
-                MetricEditorScreen(viewModel = viewModel<MetricEditorViewModel>(viewModelStoreOwner = entry, factory = factory), onDone = { navController.popBackStack() })
+                val route = entry.toRoute<MetricEditorRoute>()
+                MetricEditorScreen(
+                    viewModel = viewModel<MetricEditorViewModel>(viewModelStoreOwner = entry, factory = factory),
+                    onDone = { if (route.onboarding) navController.finishOnboarding() else navController.popBackStack() },
+                )
             }
             composable<SettingsRoute> {
-                SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = factory), onBack = navController::popBackStack)
+                val data = viewModel<DataViewModel>(factory = factory)
+                SettingsScreen(
+                    viewModel = viewModel<SettingsViewModel>(factory = factory),
+                    onBack = navController::popBackStack,
+                    extraSections = { snackbar -> DataSection(data, snackbar) },
+                )
+            }
+            composable<OnboardingRoute> {
+                OnboardingScreen(
+                    viewModel = viewModel<OnboardingViewModel>(factory = factory),
+                    onBuild = { navController.navigate(CategoryEditorRoute(onboarding = true)) },
+                    onTemplates = { navController.navigate(TemplatePickerRoute) },
+                    onFinished = navController::finishOnboarding,
+                )
+            }
+            composable<TemplatePickerRoute> {
+                val onboardingEntry = remember(it) { navController.getBackStackEntry(OnboardingRoute) }
+                TemplatePickerScreen(
+                    viewModel = viewModel<OnboardingViewModel>(viewModelStoreOwner = onboardingEntry, factory = factory),
+                    onBack = navController::popBackStack,
+                    onFinished = navController::finishOnboarding,
+                )
             }
             composable<DailyPulseRoute> {
                 Column(Modifier.fillMaxSize()) {

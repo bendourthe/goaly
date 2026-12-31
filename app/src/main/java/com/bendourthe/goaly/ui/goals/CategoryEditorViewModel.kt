@@ -47,6 +47,7 @@ class CategoryEditorViewModel(
     private val goals: GoalRepository,
     private val now: () -> Long,
     private val categoryId: Long?,
+    private val afterSave: suspend (Long) -> Unit = {},
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(CategoryEditorState(isNew = categoryId == null, loaded = categoryId == null))
@@ -90,6 +91,7 @@ class CategoryEditorViewModel(
             }
             result
                 .onSuccess { id ->
+                    afterSave(id)
                     _state.update { it.copy(saving = false, original = it.draft) }
                     eventChannel.send(EditorEvent.Saved(id))
                 }
