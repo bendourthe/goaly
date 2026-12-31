@@ -20,6 +20,9 @@ abstract class RitualDao {
     @Query("SELECT * FROM ritual_sessions ORDER BY period_key, id")
     abstract suspend fun getAll(): List<RitualSessionEntity>
 
+    @Query("DELETE FROM ritual_sessions")
+    abstract suspend fun deleteAll()
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     abstract suspend fun insertIgnore(session: RitualSessionEntity): Long
 

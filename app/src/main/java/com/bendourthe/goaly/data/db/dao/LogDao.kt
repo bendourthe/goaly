@@ -43,6 +43,18 @@ abstract class LogDao {
     @Query("DELETE FROM activity_logs WHERE id = :id")
     abstract suspend fun deleteActivity(id: Long)
 
+    @Query("SELECT COUNT(*) FROM activity_logs")
+    abstract suspend fun countActivity(): Int
+
+    @Query("DELETE FROM activity_logs")
+    abstract suspend fun deleteAllActivity()
+
+    @Query("DELETE FROM numeric_readings")
+    abstract suspend fun deleteAllReadings()
+
+    @Query("DELETE FROM micro_logs")
+    abstract suspend fun deleteAllMicroLogs()
+
     @Query("DELETE FROM activity_logs WHERE source = :source AND local_day = :day")
     abstract suspend fun deleteActivityForSourceOnDay(source: String, day: Long)
 

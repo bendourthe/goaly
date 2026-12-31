@@ -1,6 +1,7 @@
 package com.bendourthe.goaly.fakes
 
 import com.bendourthe.goaly.data.DbTestSupport
+import com.bendourthe.goaly.data.blueprint.RoomBackupRepository
 import com.bendourthe.goaly.data.db.GoalyDatabase
 import com.bendourthe.goaly.data.repository.RoomGoalRepository
 import com.bendourthe.goaly.data.repository.RoomLogRepository
@@ -37,7 +38,7 @@ class FakeSettingsRepository(initial: Settings = Settings()) : SettingsRepositor
  * Real Room repositories over an in-memory database plus the domain use cases, for Robolectric
  * use-case tests. Close [db] after each test.
  */
-class TestGraph(clock: Clock = Fixtures.clockAt()) {
+class TestGraph(clock: Clock = Fixtures.clockAt(), settingsRepository: SettingsRepository? = null) {
     val db: GoalyDatabase = DbTestSupport.inMemoryDatabase()
     val calendar = WeekCalendar(clock)
     val goals = RoomGoalRepository(db.categoryDao(), db.metricDao())
@@ -45,7 +46,8 @@ class TestGraph(clock: Clock = Fixtures.clockAt()) {
     val rituals = RoomRitualRepository(db.ritualDao())
     val weeks = RoomWeekRepository(db.weekDao())
     val xp = RoomXpRepository(db.xpDao())
-    val settings = FakeSettingsRepository()
+    val settings: SettingsRepository = settingsRepository ?: FakeSettingsRepository()
+    val backup = RoomBackupRepository(db, settings, clock)
     val closeWeeks = CloseWeeks(goals, logs, weeks, calendar)
     val quickLog = QuickLog(goals, logs, calendar)
     val observeDialState = ObserveDialState(goals, logs, weeks, xp, settings, closeWeeks, calendar)

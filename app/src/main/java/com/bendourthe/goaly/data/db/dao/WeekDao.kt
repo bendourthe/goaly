@@ -28,6 +28,9 @@ abstract class WeekDao {
     @Upsert
     abstract suspend fun upsert(week: WeekEntity)
 
+    @Query("DELETE FROM weeks")
+    abstract suspend fun deleteAll()
+
     /** Sets the mode of an open week, creating its row if needed. A closed week is left unchanged. */
     @Transaction
     open suspend fun setMode(weekStartDay: Long, mode: String, at: Long): Boolean {

@@ -90,7 +90,35 @@ data class ImportReport(
     val settingsError: String? = null,
 )
 
-data class SkippedItem(val title: String, val reason: String)
+/** Why one item of an imported file was skipped; the UI maps each to a message. */
+enum class SkipReason { UNKNOWN_TYPE, UNKNOWN_ROLE, UNKNOWN_CADENCE, UNKNOWN_DIRECTION, INVALID_SETTINGS, MISSING_REFERENCE, INVALID_DATE }
+
+data class SkippedItem(val title: String, val reason: SkipReason)
+
+/** Why a blueprint or backup file was refused; the UI maps each to a message. */
+enum class BlueprintProblem { NOT_GOALY, TOO_LARGE, NEWER_VERSION, NOT_A_BACKUP, CONFIRMATION_REQUIRED, WRITE_FAILED }
+
+class BlueprintException(val problem: BlueprintProblem, cause: Throwable? = null) :
+    Exception(problem.name, cause)
+
+/** A bundled starter template, read from its file header. */
+data class TemplateSummary(
+    val id: String,
+    val name: String,
+    val description: String,
+    val categories: List<Pair<String, AccentKey>>,
+)
+
+/** The category icon keys the app ships; unknown keys fall back to [Category.DEFAULT_ICON_KEY]. */
+object CategoryIconKeys {
+    val ALL: List<String> = listOf(
+        "run", "strength", "walk", "bike", "swim", "yoga", "meditate", "sleep",
+        "book", "write", "code", "music", "palette", "camera", "work", "school",
+        "home", "family", "heart", "food", "water", "money", "leaf", "flag",
+    )
+
+    fun orDefault(key: String?): String = key?.takeIf { it in ALL } ?: Category.DEFAULT_ICON_KEY
+}
 
 /** Counts shown in the restore confirmation dialog before anything is replaced. */
 data class BackupPreview(

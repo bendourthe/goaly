@@ -131,10 +131,26 @@ interface SettingsRepository {
     suspend fun setWeekStart(weekStart: WeekStart, fromRestore: Boolean = false): Result<Unit>
 }
 
-/** JSON blueprint import, backup restore, and export. Implemented in Phase 4. */
+/**
+ * JSON blueprint import, backup restore, and export. Failures carry a
+ * [com.bendourthe.goaly.domain.model.BlueprintException] naming the problem.
+ */
 interface BackupRepository {
-    suspend fun importBlueprint(input: InputStream): ImportReport
-    suspend fun previewBackup(input: InputStream): BackupPreview
-    suspend fun restoreBackup(input: InputStream, confirmReplace: Boolean): ImportReport
-    suspend fun export(output: OutputStream, includeHistory: Boolean)
+    /** Adds the file's active categories and metrics after the existing ones; never overwrites. */
+    suspend fun importBlueprint(input: InputStream): Result<ImportReport>
+
+    /** Counts in a backup file and in the current data, for the restore confirmation. */
+    suspend fun previewBackup(input: InputStream): Result<BackupPreview>
+
+    /** Replaces all data with the backup in one transaction; refused unless [confirmReplace]. */
+    suspend fun restoreBackup(input: InputStream, confirmReplace: Boolean): Result<ImportReport>
+
+    /** Writes a backup (with history) or a shareable blueprint (active structure only). */
+    suspend fun export(output: OutputStream, includeHistory: Boolean): Result<Unit>
+}
+
+/** Bundled starter templates (blueprint files shipped with the app). */
+interface TemplateSource {
+    suspend fun list(): List<com.bendourthe.goaly.domain.model.TemplateSummary>
+    fun open(id: String): InputStream
 }
