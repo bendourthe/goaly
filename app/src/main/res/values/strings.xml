@@ -1,4 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Goaly</string>
+
+    <!-- Navigation -->
+    <string name="tab_dial">Dial</string>
+    <string name="tab_rituals">Rituals</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_goals">Goals</string>
+    <string name="action_back">Back</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_close">Close</string>
+
+    <!-- Placeholders -->
+    <string name="placeholder_arrives_in">Arrives in %1$s</string>
+    <string name="placeholder_dial_title">Your week, as a dial</string>
+    <string name="placeholder_dial_body">Each goal category becomes one segment that fills as you log the inputs you control.</string>
+    <string name="placeholder_rituals_title">Guided reviews</string>
+    <string name="placeholder_rituals_body">Short card flows for the day, the week, the month, and the quarter.</string>
+    <string name="placeholder_progress_title">The long view</string>
+    <string name="placeholder_progress_body">A 52-week matrix, trends, and milestones, once you have a few weeks of history.</string>
+    <string name="placeholder_goals_title">Your goals</string>
+    <string name="placeholder_goals_body">Categories and the metrics inside them. Everything here is yours to rename, reorder, or archive.</string>
+    <string name="placeholder_daily_pulse_title">Daily Pulse</string>
+    <string name="placeholder_daily_pulse_body">A thirty-second check-in on today\'s inputs.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_section_feel">Feel</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_haptics_body">Light ticks when you log, choose, or finish a step.</string>
+    <string name="settings_section_week">Week</string>
+    <string name="settings_week_start">Week starts on</string>
+    <string name="week_start_monday">Monday</string>
+    <string name="week_start_sunday">Sunday</string>
+    <string name="settings_week_start_locked">Week start is fixed once you have history, so past weeks keep their days.</string>
+
+    <!-- Accent names -->
+    <string name="accent_burnt_amber">Burnt amber</string>
+    <string name="accent_sage_emerald">Sage emerald</string>
+    <string name="accent_slate_blue">Slate blue</string>
+    <string name="accent_brushed_titanium">Brushed titanium</string>
+    <string name="accent_terracotta_coral">Terracotta coral</string>
+    <string name="accent_ochre_gold">Ochre gold</string>
+    <string name="accent_deep_teal">Deep teal</string>
+    <string name="accent_muted_plum">Muted plum</string>
+
+    <!-- Status -->
+    <string name="status_target">Target</string>
+    <string name="status_floor_shield">Floor shield</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_missed">Missed</string>
+    <string name="status_not_scored">Not scored</string>
+
+    <!-- Controls -->
+    <string name="counter_decrease">Decrease</string>
+    <string name="counter_increase">Increase</string>
+    <string name="cd_selected">Selected</string>
+    <string name="error_generic">Something went wrong. Try again.</string>
 </resources>

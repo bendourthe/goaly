@@ -1,0 +1,119 @@
+package com.bendourthe.goaly.ui.navigation
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.bendourthe.goaly.R
+import com.bendourthe.goaly.ui.components.GoalyTopBar
+import com.bendourthe.goaly.ui.components.PlaceholderPanel
+import com.bendourthe.goaly.ui.settings.SettingsScreen
+import com.bendourthe.goaly.ui.settings.SettingsViewModel
+import com.bendourthe.goaly.ui.theme.GoalyMotion
+import com.bendourthe.goaly.ui.theme.LocalReduceMotion
+
+private fun NavHostController.selectTab(tab: TopTab) {
+    navigate(tab.route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/**
+ * The app shell: four tabs with a bottom bar, plus full-screen destinations (editors, settings,
+ * onboarding, rituals) that hide the bar. Tab switches fade; pushes use the MileStone page motion.
+ */
+@Composable
+fun GoalyNavHost(
+    factory: ViewModelProvider.Factory,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController(),
+) {
+    val reduceMotion = LocalReduceMotion.current
+    val entry by navController.currentBackStackEntryAsState()
+    val destination = entry?.destination
+    val currentTab = TopTab.entries.firstOrNull { tab -> destination?.hasRoute(tab.route::class) == true }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.background,
+        // Each destination's top bar and the bottom bar handle their own system insets.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = { if (currentTab != null) GoalyBottomBar(currentTab, onSelect = navController::selectTab) },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = DialRoute,
+            modifier = Modifier.padding(padding),
+            enterTransition = { GoalyMotion.pageEnter(reduceMotion) },
+            exitTransition = { GoalyMotion.pageExit(reduceMotion) },
+            popEnterTransition = { GoalyMotion.tabEnter(reduceMotion) },
+            popExitTransition = { GoalyMotion.tabExit(reduceMotion) },
+        ) {
+            composable<DialRoute> {
+                TabPlaceholder(R.drawable.ic_nav_dial_outlined, R.string.tab_dial, R.string.placeholder_dial_title, R.string.placeholder_dial_body, "v0.1")
+            }
+            composable<RitualsRoute> {
+                TabPlaceholder(R.drawable.ic_nav_rituals_outlined, R.string.tab_rituals, R.string.placeholder_rituals_title, R.string.placeholder_rituals_body, "v0.2")
+            }
+            composable<ProgressRoute> {
+                TabPlaceholder(R.drawable.ic_nav_progress_outlined, R.string.tab_progress, R.string.placeholder_progress_title, R.string.placeholder_progress_body, "v0.4")
+            }
+            composable<GoalsRoute> {
+                TabPlaceholder(R.drawable.ic_nav_goals_outlined, R.string.tab_goals, R.string.placeholder_goals_title, R.string.placeholder_goals_body, "v0.1") {
+                    IconButton(onClick = { navController.navigate(SettingsRoute) }) {
+                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.action_settings))
+                    }
+                }
+            }
+            composable<SettingsRoute> {
+                SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = factory), onBack = navController::popBackStack)
+            }
+            composable<DailyPulseRoute> {
+                Column(Modifier.fillMaxSize()) {
+                    GoalyTopBar(stringResource(R.string.placeholder_daily_pulse_title), onBack = navController::popBackStack)
+                    PlaceholderPanel(R.drawable.ic_nav_rituals_outlined, stringResource(R.string.placeholder_daily_pulse_title), stringResource(R.string.placeholder_daily_pulse_body), "v0.1", Modifier.padding(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabPlaceholder(
+    @DrawableRes icon: Int,
+    titleRes: Int,
+    panelTitle: Int,
+    panelBody: Int,
+    release: String,
+    actions: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {},
+) {
+    Column(Modifier.fillMaxSize()) {
+        GoalyTopBar(stringResource(titleRes), actions = actions)
+        Box(Modifier.padding(16.dp)) {
+            PlaceholderPanel(icon, stringResource(panelTitle), stringResource(panelBody), release)
+        }
+    }
+}

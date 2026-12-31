@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window theme only; Compose draws the real theme. Phase 5 adds the light window background. -->
+    <!-- Window theme only (shown before Compose draws); follows the system light or dark mode. -->
     <style name="Theme.Goaly" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/canvas</item>
     </style>

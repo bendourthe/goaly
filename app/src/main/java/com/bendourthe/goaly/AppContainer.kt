@@ -33,41 +33,41 @@ import java.time.Clock
 class AppContainer(
     private val context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
-) {
+) : AppGraph {
     val database: GoalyDatabase by lazy { GoalyDatabase.build(context) }
 
-    val transactionRunner: TransactionRunner by lazy { RoomTransactionRunner(database) }
+    override val transactionRunner: TransactionRunner by lazy { RoomTransactionRunner(database) }
 
-    val goalRepository: GoalRepository by lazy {
+    override val goalRepository: GoalRepository by lazy {
         RoomGoalRepository(database.categoryDao(), database.metricDao())
     }
 
-    val logRepository: LogRepository by lazy { RoomLogRepository(database.logDao()) }
+    override val logRepository: LogRepository by lazy { RoomLogRepository(database.logDao()) }
 
-    val ritualRepository: RitualRepository by lazy { RoomRitualRepository(database.ritualDao()) }
+    override val ritualRepository: RitualRepository by lazy { RoomRitualRepository(database.ritualDao()) }
 
-    val weekRepository: WeekRepository by lazy { RoomWeekRepository(database.weekDao()) }
+    override val weekRepository: WeekRepository by lazy { RoomWeekRepository(database.weekDao()) }
 
-    val xpRepository: XpRepository by lazy { RoomXpRepository(database.xpDao()) }
+    override val xpRepository: XpRepository by lazy { RoomXpRepository(database.xpDao()) }
 
-    val settingsRepository: SettingsRepository by lazy {
+    override val settingsRepository: SettingsRepository by lazy {
         DataStoreSettingsRepository(
             dataStore = DataStoreSettingsRepository.createDataStore(context),
             hasAnyActivity = { logRepository.hasAnyActivity() },
         )
     }
 
-    val backupRepository: BackupRepository by lazy { RoomBackupRepository(database, settingsRepository, clock) }
+    override val backupRepository: BackupRepository by lazy { RoomBackupRepository(database, settingsRepository, clock) }
 
-    val templateSource: TemplateSource by lazy { AssetTemplateSource(context) }
+    override val templateSource: TemplateSource by lazy { AssetTemplateSource(context) }
 
-    val weekCalendar: WeekCalendar by lazy { WeekCalendar(clock) }
+    override val weekCalendar: WeekCalendar by lazy { WeekCalendar(clock) }
 
-    val closeWeeks: CloseWeeks by lazy { CloseWeeks(goalRepository, logRepository, weekRepository, weekCalendar) }
+    override val closeWeeks: CloseWeeks by lazy { CloseWeeks(goalRepository, logRepository, weekRepository, weekCalendar) }
 
-    val quickLog: QuickLog by lazy { QuickLog(goalRepository, logRepository, weekCalendar) }
+    override val quickLog: QuickLog by lazy { QuickLog(goalRepository, logRepository, weekCalendar) }
 
-    val observeDialState: ObserveDialState by lazy {
+    override val observeDialState: ObserveDialState by lazy {
         ObserveDialState(goalRepository, logRepository, weekRepository, xpRepository, settingsRepository, closeWeeks, weekCalendar)
     }
 }
