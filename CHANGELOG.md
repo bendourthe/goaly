@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-30
+
 ### Added
 
 - Project governance baseline: README, CHANGELOG, DEVLOG, docs tree, and the `v0.1.0` implementation plan.
@@ -20,6 +22,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Rituals and Progress tabs with calm placeholders for the v0.2.0 to v0.4.0 features.
 - Handbook topics (architecture, data model, design system, scoring) and ADRs 0001 to 0004.
 
-## [0.1.0] - Unreleased
-
-Planned scope: project scaffold, dual Light and Dark design system, Dial home screen, Goals CRUD with onboarding and JSON blueprints, Daily Pulse ritual, and the four-tab navigation shell.
+Known follow-ups (20 at release, each with an owner and next step) are in `docs/releases/v0/v0.1/known-gaps.md`. This release changes no opt-in capability beyond the in-app Settings switches (theme, haptics, week start).
