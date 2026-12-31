@@ -1,0 +1,24 @@
+# Known Gaps -- v0.1
+
+**Status**: in-progress
+**Last updated**: 2026-12-30
+
+Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, `[WN]` warning, `[QG]` quality gate.
+
+## v0.1.0
+
+**Summary**: 2 open (1 WN, 1 QG), 0 closed.
+
+### Open
+
+- **[WN-1] Lint warnings accepted in Phase 1**
+  - Source phase: Phase 1
+  - Plan reference: T001, T003
+  - Reason: 12 lint warnings remain by design: `GradleDependency` (5) and `NewerVersionAvailable` (4) and `AndroidGradlePluginVersion` (1) flag the version set pinned to match MileStone; `OldTargetApi` (1) flags targetSdk 36, chosen in the plan; `UnusedAttribute` (1) flags `enableOnBackInvokedCallback`, which is ignored below API 33 as intended.
+  - Suggested next step: revisit the version set in a dedicated dependency-upgrade plan after v0.1.0; keep 0 lint errors as the gate.
+
+- **[QG-1] Implementation status report tool unavailable**
+  - Source phase: Phase 1
+  - Plan reference: run start (implement-phase progress reporting)
+  - Reason: `status_snapshot.py` refused to build a snapshot for this run: each attempt required another internal field (`started_at`, then a continuation id), so the standard status report could not be rendered. Plain status notes are used instead.
+  - Suggested next step: check the snapshot tool's overlay schema against `references/status-snapshot.json` in the Nexus-Hub skill and fix whichever is out of date; retry at the next phase boundary.
