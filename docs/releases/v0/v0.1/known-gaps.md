@@ -7,7 +7,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 
 ## v0.1.0
 
-**Summary**: 20 open (6 NI, 5 BG, 3 MT, 2 WN, 2 QG, 2 DF), 3 closed (MT-1, WN-2, NI-0). Phase 10 reconciled every item; the dispositions are in `development/v0.1.0-last-phase-evidence.md` under `## Known-gaps reconciliation`.
+**Summary**: 19 open (6 NI, 5 BG, 3 MT, 2 WN, 2 QG, 1 DF), 4 closed (MT-1, WN-2, NI-0, DF-2). Phase 10 reconciled every item; the dispositions are in `development/v0.1.0-last-phase-evidence.md` under `## Known-gaps reconciliation`.
 
 ### Open
 
@@ -22,6 +22,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
   - Plan reference: run start (implement-phase progress reporting)
   - Reason: `status_snapshot.py` refused to build a snapshot for this run: each attempt required another internal field (`started_at`, then a continuation id), so the standard status report could not be rendered. Plain status notes are used instead.
   - Suggested next step: check the snapshot tool's overlay schema against `references/status-snapshot.json` in the Nexus-Hub skill and fix whichever is out of date; retry at the next phase boundary.
+  - Phase 10 disposition: partly resolved. `status_report.py` renders the full report when given a snapshot built from `plan_status.py` counts and git commit times; `status_snapshot.py` itself was not retried. Owner: Nexus-Hub tooling, outside this repository.
 
 - **[MT-2] No Robolectric Compose test for the quick-log chip tap**
   - Source phase: Phase 8
@@ -126,13 +127,13 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
   - Reason: the owner approved the CI workflow, which runs one `build` check on every pull request into `develop` or `main`. GitHub does not yet require that check before merging, because branch protection is a repository setting this plan does not change.
   - Suggested next step: in GitHub, Settings > Branches, protect `develop` and `main` and mark `build` as required.
 
-- **[DF-2] Branch publication and integration pull request** (approved by the owner on 2026-12-30; in progress)
+### Closed
+
+- **[DF-2] Branch publication and integration pull request** (closed in Phase 10: pull request #1 merged into `develop` at `6d0c66b` after the `build` check passed)
   - Source phase: Phase 10
   - Plan reference: T049
-  - Reason: the owner approved publishing and merging into `develop` once the checks are green. This entry closes when the pull request is merged.
-  - Suggested next step: push `main`, `develop`, and the plan branch, open the pull request, wait for `build`, then merge.
-
-### Closed
+  - Reason: publication needed the owner's approval.
+  - Suggested next step: none.
 
 - **[NI-0] Category names limited to 40 characters** (closed in Phase 10: kept by design)
   - Source phase: Phase 6 (convergence review noted the limit was not in the spec)
