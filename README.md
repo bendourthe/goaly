@@ -4,7 +4,7 @@ Goaly is a native Android app for personal goals that works as a control loop: y
 
 ## Status
 
-Pre-release. Version `v0.1.0` is in planning. See the plan in [docs/releases/v0/v0.1/plans/](docs/releases/v0/v0.1/plans/).
+Pre-release. Version `v0.1.0` is implemented: onboarding, the Dial, Goals management, JSON backup and blueprints, and the Daily Pulse ritual. See the plan in [docs/releases/v0/v0.1/plans/](docs/releases/v0/v0.1/plans/) and the handbook in [docs/handbooks/](docs/handbooks/README.md).
 
 ## Core Ideas
 
@@ -28,11 +28,11 @@ Prerequisites: JDK 17 and the Android SDK (platform 36). From the repository roo
 .\gradlew.bat testDebugUnitTest
 ```
 
-The Gradle wrapper arrives with the first implementation phase of `v0.1.0`.
+The debug APK is written to `app\build\outputs\apk\debug\app-debug.apk`. Install it with `adb install -r app\build\outputs\apk\debug\app-debug.apk`. A release build is unsigned unless a local `keystore.properties` (gitignored) provides `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
 
 ## Repository Layout
 
-- `app/`: the Android application module (from `v0.1.0`)
+- `app/`: the Android application module
 - `docs/releases/`: per-version plans and comparison reports
 - `docs/handbooks/`: living technical documentation
 - `docs/decisions/`: architecture decision records

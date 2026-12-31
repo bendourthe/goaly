@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three-segment ring (the weekly dial motif) with a center point, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M55.57,36.07 A18,18 0 0,1 70.31,61.61"
+        android:strokeWidth="6"
+        android:strokeColor="@color/launcher_mark"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M68.75,64.32 A18,18 0 0,1 39.25,64.32"
+        android:strokeWidth="6"
+        android:strokeColor="@color/launcher_mark"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M37.69,61.61 A18,18 0 0,1 52.43,36.07"
+        android:strokeWidth="6"
+        android:strokeColor="@color/launcher_mark"
+        android:strokeLineCap="butt" />
+    <path
+        android:pathData="M54,51 a3,3 0 1,0 0.01,0 Z"
+        android:fillColor="@color/launcher_mark" />
+</vector>
