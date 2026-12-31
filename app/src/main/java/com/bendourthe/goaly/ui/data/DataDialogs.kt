@@ -66,7 +66,12 @@ private fun skipReason(reason: SkipReason): Int = when (reason) {
     SkipReason.INVALID_SETTINGS -> R.string.skip_invalid_settings
     SkipReason.MISSING_REFERENCE -> R.string.skip_missing_reference
     SkipReason.INVALID_DATE -> R.string.skip_invalid_date
+    SkipReason.CATEGORY_LIMIT -> R.string.skip_category_limit
+    SkipReason.METRIC_LIMIT -> R.string.skip_metric_limit
 }
+
+/** The report lists at most this many skipped entries; the rest are counted. */
+private const val MAX_SKIPPED_SHOWN = 12
 
 /** Shows the pending restore, the import report, or a problem, whichever [state] holds. */
 @Composable
@@ -76,7 +81,15 @@ fun DataDialogs(state: DataUiState, onConfirmRestore: () -> Unit, onDismiss: () 
         AlertDialog(
             onDismissRequest = onDismiss,
             title = { Text(stringResource(R.string.data_restore_title)) },
-            text = { Text(stringResource(R.string.data_restore_body, p.categories, p.metrics, p.activityLogs, p.existingCategories, p.existingActivityLogs)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.data_restore_body, p.categories, p.metrics, p.activityLogs, p.existingCategories, p.existingActivityLogs))
+                    if (p.unrestorable > 0) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(stringResource(R.string.data_restore_unrestorable, p.unrestorable), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
             confirmButton = { TextButton(onClick = onConfirmRestore) { Text(stringResource(R.string.data_restore_confirm), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
         )
@@ -91,7 +104,10 @@ fun DataDialogs(state: DataUiState, onConfirmRestore: () -> Unit, onDismiss: () 
                     if (report.skipped.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.report_skipped_header), style = MaterialTheme.typography.labelLarge)
-                        report.skipped.forEach { Text(stringResource(R.string.report_skipped_item, it.title, stringResource(skipReason(it.reason))), style = MaterialTheme.typography.bodySmall) }
+                        report.skipped.take(MAX_SKIPPED_SHOWN).forEach { Text(stringResource(R.string.report_skipped_item, it.title, stringResource(skipReason(it.reason))), style = MaterialTheme.typography.bodySmall) }
+                        if (report.skipped.size > MAX_SKIPPED_SHOWN) {
+                            Text(stringResource(R.string.report_skipped_more, report.skipped.size - MAX_SKIPPED_SHOWN), style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                     report.settingsError?.let {
                         Spacer(Modifier.height(8.dp))

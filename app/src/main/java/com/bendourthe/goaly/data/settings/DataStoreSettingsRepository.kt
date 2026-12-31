@@ -16,6 +16,9 @@ import com.bendourthe.goaly.domain.model.WeekStart
 import com.bendourthe.goaly.domain.repository.SettingsRepository
 import com.bendourthe.goaly.domain.repository.WeekStartLocked
 import java.io.IOException
+import java.time.DayOfWeek
+import java.time.temporal.WeekFields
+import java.util.Locale
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -25,11 +28,14 @@ import okio.Path.Companion.toPath
  * User preferences in a Preferences DataStore named `settings` (backed up with the database).
  * A corrupt file is replaced with defaults; a read error emits defaults.
  *
- * @param hasAnyActivity reports whether any activity log exists, which locks week start.
+ * @param isWeekStartLocked reports whether history exists (an activity log or a closed week), which
+ *   locks week start so stored week keys stay aligned with it.
+ * @param defaultWeekStart the week start used until the user picks one (the device locale's).
  */
 class DataStoreSettingsRepository(
     private val dataStore: DataStore<Preferences>,
-    private val hasAnyActivity: suspend () -> Boolean,
+    private val isWeekStartLocked: suspend () -> Boolean,
+    private val defaultWeekStart: WeekStart = WeekStart.MONDAY,
 ) : SettingsRepository {
 
     override val settings: Flow<Settings> = dataStore.data
@@ -38,7 +44,7 @@ class DataStoreSettingsRepository(
             Settings(
                 themeMode = ThemeMode.fromId(prefs[THEME_MODE]),
                 onboardingComplete = prefs[ONBOARDING_COMPLETE] ?: false,
-                weekStart = WeekStart.fromId(prefs[WEEK_START]),
+                weekStart = prefs[WEEK_START]?.let(WeekStart::fromId) ?: defaultWeekStart,
                 hapticsEnabled = prefs[HAPTICS_ENABLED] ?: true,
             )
         }
@@ -52,11 +58,15 @@ class DataStoreSettingsRepository(
     }
 
     override suspend fun setOnboardingComplete(complete: Boolean) {
-        dataStore.edit { it[ONBOARDING_COMPLETE] = complete }
+        dataStore.edit { prefs ->
+            prefs[ONBOARDING_COMPLETE] = complete
+            // Freeze the effective week start, so a later locale change cannot move week keys.
+            if (complete && prefs[WEEK_START] == null) prefs[WEEK_START] = defaultWeekStart.id
+        }
     }
 
     override suspend fun setWeekStart(weekStart: WeekStart, fromRestore: Boolean): Result<Unit> {
-        if (!fromRestore && hasAnyActivity()) return Result.failure(WeekStartLocked())
+        if (!fromRestore && isWeekStartLocked()) return Result.failure(WeekStartLocked())
         dataStore.edit { it[WEEK_START] = weekStart.id }
         return Result.success(Unit)
     }
@@ -68,6 +78,10 @@ class DataStoreSettingsRepository(
         private val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         private val WEEK_START = stringPreferencesKey("week_start")
         private val HAPTICS_ENABLED = booleanPreferencesKey("haptics_enabled")
+
+        /** The first day of the week for [locale]: Sunday where the locale says so, otherwise Monday. */
+        fun weekStartFor(locale: Locale): WeekStart =
+            if (WeekFields.of(locale).firstDayOfWeek == DayOfWeek.SUNDAY) WeekStart.SUNDAY else WeekStart.MONDAY
 
         /**
          * Creates the app's single settings DataStore (one instance per file per process). Okio storage

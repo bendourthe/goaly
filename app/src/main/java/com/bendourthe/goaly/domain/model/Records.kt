@@ -91,7 +91,7 @@ data class ImportReport(
 )
 
 /** Why one item of an imported file was skipped; the UI maps each to a message. */
-enum class SkipReason { UNKNOWN_TYPE, UNKNOWN_ROLE, UNKNOWN_CADENCE, UNKNOWN_DIRECTION, INVALID_SETTINGS, MISSING_REFERENCE, INVALID_DATE }
+enum class SkipReason { UNKNOWN_TYPE, UNKNOWN_ROLE, UNKNOWN_CADENCE, UNKNOWN_DIRECTION, INVALID_SETTINGS, MISSING_REFERENCE, INVALID_DATE, CATEGORY_LIMIT, METRIC_LIMIT }
 
 data class SkippedItem(val title: String, val reason: SkipReason)
 
@@ -120,11 +120,16 @@ object CategoryIconKeys {
     fun orDefault(key: String?): String = key?.takeIf { it in ALL } ?: Category.DEFAULT_ICON_KEY
 }
 
-/** Counts shown in the restore confirmation dialog before anything is replaced. */
+/**
+ * Counts shown in the restore confirmation dialog before anything is replaced. [metrics] and
+ * [activityLogs] count what will actually be restored; [unrestorable] counts file entries that
+ * would be left out, so the user sees the loss before confirming.
+ */
 data class BackupPreview(
     val categories: Int,
     val metrics: Int,
     val activityLogs: Int,
     val existingCategories: Int,
     val existingActivityLogs: Int,
+    val unrestorable: Int = 0,
 )

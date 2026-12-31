@@ -32,7 +32,7 @@ class SettingsViewModelTest {
 
     @Test
     fun themeChangeWritesThroughTheRepository() = runTest {
-        val viewModel = SettingsViewModel(settings, graph.logs)
+        val viewModel = SettingsViewModel(settings, graph.logs, graph.weeks)
 
         viewModel.setThemeMode(ThemeMode.DARK)
 
@@ -41,7 +41,7 @@ class SettingsViewModelTest {
 
     @Test
     fun stateReflectsSettingsAndUnlockedWeekStart() = runTest {
-        val viewModel = SettingsViewModel(settings, graph.logs)
+        val viewModel = SettingsViewModel(settings, graph.logs, graph.weeks)
         viewModel.state.test {
             var state = awaitItem()
             while (state.settings.hapticsEnabled) {
@@ -62,7 +62,7 @@ class SettingsViewModelTest {
         val locking = object : com.bendourthe.goaly.domain.repository.SettingsRepository by settings {
             override suspend fun setWeekStart(weekStart: WeekStart, fromRestore: Boolean): Result<Unit> = Result.failure(WeekStartLocked())
         }
-        val viewModel = SettingsViewModel(locking, graph.logs)
+        val viewModel = SettingsViewModel(locking, graph.logs, graph.weeks)
 
         viewModel.state.test {
             var state = awaitItem()
@@ -73,6 +73,19 @@ class SettingsViewModelTest {
         viewModel.messages.test {
             viewModel.setWeekStart(WeekStart.SUNDAY)
             assertEquals(SettingsMessage.WEEK_START_LOCKED, awaitItem())
+        }
+    }
+
+    @Test
+    fun weekStartLocksOnceAWeekIsClosedEvenWithoutLogs() = runTest {
+        graph.weeks.storeClosedStatus(Fixtures.WEEK_START.minusWeeks(1).toEpochDay(), com.bendourthe.goaly.domain.model.WeekStatus.MISSED, at = 1).getOrThrow()
+        val viewModel = SettingsViewModel(settings, graph.logs, graph.weeks)
+
+        viewModel.state.test {
+            var state = awaitItem()
+            while (!state.weekStartLocked) state = awaitItem()
+            assertTrue(state.weekStartLocked)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 }

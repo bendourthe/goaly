@@ -106,6 +106,21 @@ class ObserveDialStateTest {
     }
 
     @Test
+    fun metricArchivedMidWeekCountsInTheOpenWeekAsItWillWhenClosed() = runTest {
+        val categoryId = graph.goals.addCategory(category()).getOrThrow()
+        graph.goals.addMetric(counter(categoryId = categoryId, target = 1, floor = null, title = "Kept")).let { kept ->
+            graph.quickLog(kept.getOrThrow())
+        }
+        val dropped = graph.goals.addMetric(counter(categoryId = categoryId, target = 2, floor = null, title = "Dropped")).getOrThrow()
+
+        graph.goals.archiveMetric(dropped, at = Fixtures.millisAt(Fixtures.TODAY))
+
+        // Archived today (inside the open week): still applicable, so the week is not yet at target.
+        assertEquals(WeekStatus.IN_PROGRESS, state().weekStatus)
+        assertTrue(state().dueItems.none { it.metricId == dropped })
+    }
+
+    @Test
     fun streakComesFromStoredClosedWeeks() = runTest {
         val created = LocalDate.of(2026, 12, 7)
         val categoryId = graph.goals.addCategory(category(createdOn = created)).getOrThrow()

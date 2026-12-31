@@ -23,7 +23,7 @@ import kotlinx.coroutines.Dispatchers
 
 /** Creates every screen's view model from the app graph (manual DI, MileStone pattern). */
 fun AppGraph.viewModelFactory(): ViewModelProvider.Factory = viewModelFactory {
-    initializer { SettingsViewModel(settingsRepository, logRepository) }
+    initializer { SettingsViewModel(settingsRepository, logRepository, weekRepository) }
     initializer { GoalsViewModel(goalRepository, observeDialState, now = { weekCalendar.now() }) }
     initializer { ArchivedViewModel(goalRepository, logRepository) }
     initializer { DialViewModel(observeDialState, quickLog, goalRepository, logRepository, ritualRepository, weekRepository, weekCalendar) }

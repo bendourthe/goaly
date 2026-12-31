@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -45,6 +44,8 @@ import com.bendourthe.goaly.ui.settings.SettingsViewModel
 import com.bendourthe.goaly.ui.theme.GoalyMotion
 import com.bendourthe.goaly.ui.theme.LocalReduceMotion
 
+private fun androidx.navigation.NavDestination.isTab(): Boolean = TopTab.entries.any { hasRoute(it.route::class) }
+
 /** Leaves onboarding for the Dial and clears the back stack so Back does not return to it. */
 private fun NavHostController.finishOnboarding() {
     navigate(DialRoute) { popUpTo(graph.id) { inclusive = true } }
@@ -52,7 +53,8 @@ private fun NavHostController.finishOnboarding() {
 
 private fun NavHostController.selectTab(tab: TopTab) {
     navigate(tab.route) {
-        popUpTo(graph.findStartDestination().id) { saveState = true }
+        // The Dial is the root after onboarding finishes, even though the graph started on Onboarding.
+        popUpTo<DialRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
     }
@@ -85,8 +87,8 @@ fun GoalyNavHost(
             navController = navController,
             startDestination = startDestination,
             modifier = Modifier.padding(padding),
-            enterTransition = { GoalyMotion.pageEnter(reduceMotion) },
-            exitTransition = { GoalyMotion.pageExit(reduceMotion) },
+            enterTransition = { if (targetState.destination.isTab()) GoalyMotion.tabEnter(reduceMotion) else GoalyMotion.pageEnter(reduceMotion) },
+            exitTransition = { if (targetState.destination.isTab()) GoalyMotion.tabExit(reduceMotion) else GoalyMotion.pageExit(reduceMotion) },
             popEnterTransition = { GoalyMotion.tabEnter(reduceMotion) },
             popExitTransition = { GoalyMotion.tabExit(reduceMotion) },
         ) {

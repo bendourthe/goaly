@@ -137,6 +137,30 @@ class CompleteDailyPulseTest {
     }
 
     @Test
+    fun rerunKeepsAnEarlierPulseLogOfAnItemLaterQuickLogged() = runTest {
+        val s = seed()
+        complete(build(), DailyPulseAnswers(emptyMap(), setOf(s.focus), null), startedAt = 0).getOrThrow()
+        graph.quickLog(s.focus)
+
+        complete(build(), DailyPulseAnswers(emptyMap(), emptySet(), null), startedAt = 0).getOrThrow()
+
+        val focusLogs = graph.logs.getActivityBetween(today, today).filter { it.metricId == s.focus }
+        assertEquals(setOf(LogSource.DAILY_PULSE, LogSource.QUICK_LOG), focusLogs.map { it.source }.toSet())
+    }
+
+    @Test
+    fun rerunKeepsThePulseLogOfAMetricThatLeftTodaysPlan() = runTest {
+        val s = seed()
+        complete(build(), DailyPulseAnswers(emptyMap(), setOf(s.focus), null), startedAt = 0).getOrThrow()
+        graph.goals.archiveMetric(s.focus, at = Fixtures.millisAt(Fixtures.TODAY))
+
+        complete(build(), DailyPulseAnswers(emptyMap(), emptySet(), null), startedAt = 0).getOrThrow()
+
+        val focusLogs = graph.logs.getActivityBetween(today, today).filter { it.metricId == s.focus }
+        assertEquals(listOf(LogSource.DAILY_PULSE), focusLogs.map { it.source })
+    }
+
+    @Test
     fun failedWriteRollsBackEverything() = runTest {
         val s = seed()
         val failingLogs = object : LogRepository by graph.logs {

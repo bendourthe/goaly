@@ -201,6 +201,7 @@
     <string name="data_exported">Saved.</string>
     <string name="data_restore_title">Replace all data</string>
     <string name="data_restore_body">In the backup: categories %1$d, metrics %2$d, logged entries %3$d.\nReplaced on this device: categories %4$d, logged entries %5$d.</string>
+    <string name="data_restore_unrestorable">Unreadable entries that will be left out: %1$d.</string>
     <string name="data_restore_confirm">Replace</string>
     <string name="data_incoming_title">Open this Goaly file</string>
     <string name="data_incoming_body">Import its goals, or restore it if it is a backup.</string>
@@ -209,6 +210,7 @@
     <string name="report_added">Categories added: %1$d. Metrics added: %2$d.</string>
     <string name="report_skipped_header">Skipped:</string>
     <string name="report_skipped_item">%1$s: %2$s</string>
+    <string name="report_skipped_more">Not listed: %1$d.</string>
     <string name="report_settings_error">Your data was restored, but the settings could not be saved.</string>
     <string name="problem_not_goaly">This file is not a Goaly blueprint or backup.</string>
     <string name="problem_too_large">This file is too large to be a Goaly file.</string>
@@ -222,6 +224,8 @@
     <string name="skip_invalid_settings">settings out of range</string>
     <string name="skip_missing_reference">refers to something missing</string>
     <string name="skip_invalid_date">unreadable date</string>
+    <string name="skip_category_limit">categories over the limit of 50 per import</string>
+    <string name="skip_metric_limit">metrics over the limit of 50 per category</string>
 
     <!-- Dial -->
     <string name="dial_status_empty">No goals yet</string>

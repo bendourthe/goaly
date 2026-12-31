@@ -22,6 +22,9 @@ enum class SlotIssue {
 object MetricRules {
 
     const val MAX_TITLE_LENGTH = 80
+
+    /** Upper bound for target and floor counts (and one log's count); keeps target x 7 far from overflow. */
+    const val MAX_COUNT = 99
     const val MIN_SLOT_MINUTES = 5
     const val MAX_SLOT_MINUTES = 720
     private const val LAST_MINUTE_OF_DAY = 1439
@@ -33,7 +36,7 @@ object MetricRules {
 
         if (metric.type == MetricType.COUNTER_HABIT || metric.type == MetricType.SCHEDULED_ACTIVITY) {
             val target = metric.targetCount
-            if (target == null || target < 1) {
+            if (target == null || target !in 1..MAX_COUNT) {
                 add(MetricIssue.MISSING_TARGET)
             } else {
                 val floor = metric.floorCount

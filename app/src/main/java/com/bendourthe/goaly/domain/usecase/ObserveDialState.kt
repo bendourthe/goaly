@@ -70,7 +70,7 @@ data class DialState(
 /**
  * Everything the Dial shows for the open week, as one flow. Closes any finished weeks first,
  * then combines categories, metrics, slots, this week's logs, the week mode, stored closed weeks,
- * and total XP. Only active categories and metrics are scored for the open week.
+ * and total XP. Scoring uses the applicability rule; the dial and due items show active items only.
  */
 class ObserveDialState(
     private val goals: GoalRepository,
@@ -121,7 +121,9 @@ class ObserveDialState(
         val activeMetrics = s.metrics.filter { it.isActive && it.categoryId in activeIds }
         val mode = s.week?.mode ?: WeekModeType.TARGET
 
-        val score = PeriodScorer.scoreWeek(activeCategories, activeMetrics, s.logs, window, isOpen = true, mode, calendar.zone)
+        // Same applicability rule as CloseWeeks, so an item archived mid-week counts the same way
+        // now as when the week closes; segments still show active categories only.
+        val score = PeriodScorer.scoreWeek(s.categories, s.metrics, s.logs, window, isOpen = true, mode, calendar.zone)
         val segments = DialModel.segments(activeCategories, score, mode)
         val graceWeekStart = s.categories.minOfOrNull { it.createdAt }?.let { weekStartOf(it, weekStart) }
         val streak = StreakCalculator.currentStreak(closed, window.start, score.status, graceWeekStart)

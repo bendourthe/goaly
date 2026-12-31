@@ -28,6 +28,7 @@ import com.bendourthe.goaly.domain.usecase.ImportFile
 import com.bendourthe.goaly.domain.usecase.ObserveDialState
 import com.bendourthe.goaly.domain.usecase.QuickLog
 import java.time.Clock
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -57,7 +58,8 @@ class AppContainer(
     override val settingsRepository: SettingsRepository by lazy {
         DataStoreSettingsRepository(
             dataStore = DataStoreSettingsRepository.createDataStore(context),
-            hasAnyActivity = { logRepository.hasAnyActivity() },
+            isWeekStartLocked = { logRepository.hasAnyActivity() || weekRepository.latestClosedWeek() != null },
+            defaultWeekStart = DataStoreSettingsRepository.weekStartFor(Locale.getDefault()),
         )
     }
 

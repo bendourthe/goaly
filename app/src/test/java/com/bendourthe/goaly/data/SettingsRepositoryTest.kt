@@ -1,14 +1,18 @@
 package com.bendourthe.goaly.data
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.bendourthe.goaly.data.settings.DataStoreSettingsRepository
 import com.bendourthe.goaly.domain.model.Settings
 import com.bendourthe.goaly.domain.model.ThemeMode
 import com.bendourthe.goaly.domain.model.WeekStart
 import com.bendourthe.goaly.domain.repository.WeekStartLocked
 import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -29,13 +33,18 @@ class SettingsRepositoryTest {
         scope: CoroutineScope,
         file: File = File(folder.root, "settings.preferences_pb"),
         hasActivity: Boolean = false,
+        defaultWeekStart: WeekStart = WeekStart.MONDAY,
+        dataStore: DataStore<Preferences> = dataStore(scope, file),
     ) = DataStoreSettingsRepository(
-        dataStore = PreferenceDataStoreFactory.createWithPath(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-            scope = scope,
-            produceFile = { file.absolutePath.toPath() },
-        ),
-        hasAnyActivity = { hasActivity },
+        dataStore = dataStore,
+        isWeekStartLocked = { hasActivity },
+        defaultWeekStart = defaultWeekStart,
+    )
+
+    private fun dataStore(scope: CoroutineScope, file: File) = PreferenceDataStoreFactory.createWithPath(
+        corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+        scope = scope,
+        produceFile = { file.absolutePath.toPath() },
     )
 
     private fun TestScope.dataStoreScope(): CoroutineScope = backgroundScope
@@ -92,6 +101,29 @@ class SettingsRepositoryTest {
 
         assertTrue(result.exceptionOrNull() is WeekStartLocked)
         assertEquals(WeekStart.MONDAY, repository.settings.first().weekStart)
+    }
+
+    @Test
+    fun unsetWeekStartReadsAsTheLocaleDefault() = runTest {
+        val repository = repository(dataStoreScope(), defaultWeekStart = WeekStart.SUNDAY)
+
+        assertEquals(WeekStart.SUNDAY, repository.settings.first().weekStart)
+    }
+
+    @Test
+    fun finishingOnboardingFreezesTheEffectiveWeekStart() = runTest {
+        val store = dataStore(dataStoreScope(), File(folder.root, "freeze.preferences_pb"))
+        val repository = repository(dataStoreScope(), defaultWeekStart = WeekStart.SUNDAY, dataStore = store)
+
+        repository.setOnboardingComplete(true)
+
+        assertEquals("SUNDAY", store.data.first()[stringPreferencesKey("week_start")])
+    }
+
+    @Test
+    fun localeWeekStartFollowsTheLocale() {
+        assertEquals(WeekStart.SUNDAY, DataStoreSettingsRepository.weekStartFor(Locale.US))
+        assertEquals(WeekStart.MONDAY, DataStoreSettingsRepository.weekStartFor(Locale.FRANCE))
     }
 
     @Test

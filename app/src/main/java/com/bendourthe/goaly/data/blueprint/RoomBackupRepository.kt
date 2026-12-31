@@ -21,6 +21,7 @@ import com.bendourthe.goaly.domain.model.CategoryIconKeys
 import com.bendourthe.goaly.domain.model.ImportReport
 import com.bendourthe.goaly.domain.model.LogKind
 import com.bendourthe.goaly.domain.model.LogSource
+import com.bendourthe.goaly.domain.model.MetricRules
 import com.bendourthe.goaly.domain.model.RitualType
 import com.bendourthe.goaly.domain.model.SkipReason
 import com.bendourthe.goaly.domain.model.SkippedItem
@@ -61,10 +62,12 @@ class RoomBackupRepository(
         val skipped = mutableListOf<SkippedItem>()
         var categoriesAdded = 0
         var metricsAdded = 0
+        val active = dto.categories.filter { !it.isArchived }
+        if (active.size > MAX_IMPORT_CATEGORIES) skipped += SkippedItem("${active.size - MAX_IMPORT_CATEGORIES}", SkipReason.CATEGORY_LIMIT)
         database.withTransaction {
             var sortOrder = (categoryDao.maxSortOrder() ?: -1) + 1
-            for (category in dto.categories.filter { !it.isArchived }) {
-                val name = category.name.trim()
+            for (category in active.take(MAX_IMPORT_CATEGORIES)) {
+                val name = category.name.trim().take(MAX_CATEGORY_NAME)
                 if (name.isEmpty()) {
                     skipped += SkippedItem(category.key, SkipReason.INVALID_SETTINGS)
                     continue
@@ -72,7 +75,9 @@ class RoomBackupRepository(
                 val categoryId = categoryDao.insert(categoryEntity(category, name, sortOrder++, now, keepHistory = false))
                 categoriesAdded++
                 var metricOrder = 0
-                for (metric in category.metrics.filter { it.isActive }) {
+                val metrics = category.metrics.filter { it.isActive }
+                if (metrics.size > MAX_IMPORT_METRICS) skipped += SkippedItem(name, SkipReason.METRIC_LIMIT)
+                for (metric in metrics.take(MAX_IMPORT_METRICS)) {
                     when (val mapped = BlueprintMapper.metric(metric, categoryId, now, today, keepHistory = false)) {
                         is BlueprintMapper.MetricMapping.Skipped -> skipped += SkippedItem(metric.title, mapped.reason)
                         is BlueprintMapper.MetricMapping.Mapped -> {
@@ -90,12 +95,21 @@ class RoomBackupRepository(
     override suspend fun previewBackup(input: InputStream): Result<BackupPreview> = blueprintResult {
         val dto = decodeOrThrow(input)
         if (dto.format != BlueprintCodec.FORMAT_BACKUP) throw BlueprintException(BlueprintProblem.NOT_A_BACKUP)
+        // Dry run of the restore mapping, so the counts are what will actually be restored.
+        val now = clock.millis()
+        val today = LocalDate.now(clock).toEpochDay()
+        val allMetrics = dto.categories.flatMap { it.metrics }
+        val mapped = allMetrics.filter { BlueprintMapper.metric(it, 0, now, today, keepHistory = true) is BlueprintMapper.MetricMapping.Mapped }
+        val mappedKeys = mapped.map { it.key }.toSet()
+        val logs = dto.history?.activityLogs.orEmpty()
+        val restorableLogs = logs.count { BlueprintMapper.logProblem(it, it.metricKey in mappedKeys) == null }
         BackupPreview(
             categories = dto.categories.size,
-            metrics = dto.categories.sumOf { it.metrics.size },
-            activityLogs = dto.history?.activityLogs?.size ?: 0,
+            metrics = mapped.size,
+            activityLogs = restorableLogs,
             existingCategories = categoryDao.getAll().size,
             existingActivityLogs = logDao.countActivity(),
+            unrestorable = (allMetrics.size - mapped.size) + (logs.size - restorableLogs),
         )
     }
 
@@ -113,9 +127,9 @@ class RoomBackupRepository(
             clearAll()
             val categoryIds = mutableMapOf<String, Long>()
             val metricIds = mutableMapOf<String, Long>()
-            val slotIds = mutableMapOf<String, Long>()
+            val slotIds = mutableMapOf<Pair<String, String>, Long>() // (metric key, slot key): a log may only use its own metric's slot
             dto.categories.forEachIndexed { index, category ->
-                val name = category.name.trim().ifEmpty { category.key }
+                val name = category.name.trim().ifEmpty { category.key }.take(MAX_CATEGORY_NAME)
                 val categoryId = categoryDao.insert(categoryEntity(category, name, index, now, keepHistory = true))
                 categoryIds[category.key] = categoryId
                 categoriesAdded++
@@ -126,7 +140,7 @@ class RoomBackupRepository(
                             val metricId = metricDao.insert(mapped.metric.copy(sortOrder = metricIndex).toEntity())
                             metricIds[metric.key] = metricId
                             metricsAdded++
-                            slotIds += insertSlotsAndTasks(metric, metricId, keepHistory = true)
+                            insertSlotsAndTasks(metric, metricId, keepHistory = true).forEach { (slotKey, slotId) -> slotIds[metric.key to slotKey] = slotId }
                         }
                     }
                 }
@@ -205,11 +219,11 @@ class RoomBackupRepository(
         metric.slots.forEach { slotDto ->
             BlueprintMapper.slot(slotDto, metricId)?.let { slotIds[slotDto.key] = metricDao.insertSlot(it.toEntity()) }
         }
-        metric.tasks.forEachIndexed { index, task ->
+        metric.tasks.filter { it.title.isNotBlank() }.forEachIndexed { index, task ->
             metricDao.insertTask(
                 MilestoneTaskEntity(
                     metricId = metricId,
-                    title = task.title,
+                    title = task.title.trim().take(MetricRules.MAX_TITLE_LENGTH),
                     isDone = keepHistory && task.isDone,
                     sortOrder = index,
                     doneAt = if (keepHistory) BlueprintMapper.instant(task.doneAt) else null,
@@ -232,32 +246,31 @@ class RoomBackupRepository(
         history: HistoryDto,
         categoryIds: Map<String, Long>,
         metricIds: Map<String, Long>,
-        slotIds: Map<String, Long>,
+        slotIds: Map<Pair<String, String>, Long>,
         skipped: MutableList<SkippedItem>,
     ) {
         history.activityLogs.forEach { log ->
             val metricId = metricIds[log.metricKey]
-            val occurredAt = BlueprintMapper.instant(log.occurredAt)
-            val localDay = BlueprintMapper.date(log.localDate)?.toEpochDay()
-            when {
-                metricId == null -> skipped += SkippedItem(log.metricKey, SkipReason.MISSING_REFERENCE)
-                occurredAt == null || localDay == null -> skipped += SkippedItem(log.metricKey, SkipReason.INVALID_DATE)
-                else -> logDao.insertActivity(
-                    ActivityLogEntity(
-                        metricId = metricId,
-                        slotId = log.slotKey?.let { slotIds[it] },
-                        occurredAt = occurredAt,
-                        localDay = localDay,
-                        count = log.count,
-                        kind = LogKind.fromId(log.kind).id,
-                        source = LogSource.fromId(log.source).id,
-                        externalId = log.externalId,
-                        durationMinutes = log.durationMinutes,
-                        xpAwarded = log.xpAwarded,
-                        note = log.note,
-                    ),
-                )
+            val problem = BlueprintMapper.logProblem(log, metricId != null)
+            if (metricId == null || problem != null) {
+                skipped += SkippedItem(log.metricKey, problem ?: SkipReason.MISSING_REFERENCE)
+                return@forEach
             }
+            logDao.insertActivity(
+                ActivityLogEntity(
+                    metricId = metricId,
+                    slotId = log.slotKey?.let { slotIds[log.metricKey to it] },
+                    occurredAt = BlueprintMapper.instant(log.occurredAt) ?: return@forEach,
+                    localDay = BlueprintMapper.date(log.localDate)?.toEpochDay() ?: return@forEach,
+                    count = log.count,
+                    kind = LogKind.fromId(log.kind).id,
+                    source = LogSource.fromId(log.source).id,
+                    externalId = log.externalId,
+                    durationMinutes = log.durationMinutes,
+                    xpAwarded = BlueprintMapper.clampLogXp(log.xpAwarded, log.count),
+                    note = log.note,
+                ),
+            )
         }
         history.numericReadings.forEach { reading ->
             val metricId = metricIds[reading.metricKey]
@@ -352,5 +365,12 @@ class RoomBackupRepository(
 
     private companion object {
         const val TITLE_PREVIEW = 40
+
+        /** Same limit as the category editor. */
+        const val MAX_CATEGORY_NAME = 40
+
+        /** One blueprint import adds at most this many categories, each with at most this many metrics. */
+        const val MAX_IMPORT_CATEGORIES = 50
+        const val MAX_IMPORT_METRICS = 50
     }
 }

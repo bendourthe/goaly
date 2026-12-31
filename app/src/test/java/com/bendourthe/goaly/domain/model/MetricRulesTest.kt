@@ -50,6 +50,12 @@ class MetricRulesTest {
     }
 
     @Test
+    fun targetAboveTheCountLimitIsReported() {
+        assertEquals(listOf(MetricIssue.MISSING_TARGET), MetricRules.validate(counter(target = MetricRules.MAX_COUNT + 1, floor = null)))
+        assertTrue(MetricRules.validate(counter(target = MetricRules.MAX_COUNT, floor = null)).isEmpty())
+    }
+
+    @Test
     fun counterWithZeroTargetIsReported() {
         assertEquals(listOf(MetricIssue.MISSING_TARGET), MetricRules.validate(counter(target = 0, floor = null)))
     }

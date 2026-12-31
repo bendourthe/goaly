@@ -1,6 +1,7 @@
 package com.bendourthe.goaly.data.blueprint
 
 import com.bendourthe.goaly.domain.model.Cadence
+import com.bendourthe.goaly.domain.model.LogKind
 import com.bendourthe.goaly.domain.model.Metric
 import com.bendourthe.goaly.domain.model.MetricRole
 import com.bendourthe.goaly.domain.model.MetricRules
@@ -10,6 +11,8 @@ import com.bendourthe.goaly.domain.model.ScheduleSlot
 import com.bendourthe.goaly.domain.model.SkipReason
 import com.bendourthe.goaly.domain.model.StableId
 import com.bendourthe.goaly.domain.model.TargetDirection
+import com.bendourthe.goaly.domain.xp.XpRules
+import java.time.DateTimeException
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
@@ -26,11 +29,14 @@ internal object BlueprintMapper {
     private inline fun <reified E> strict(id: String?): E? where E : Enum<E>, E : StableId =
         enumValues<E>().firstOrNull { it.id == id }
 
+    /** ISO instant to epoch millis, or null when malformed or outside the epoch-millis range. */
     fun instant(value: String?): Long? = value?.let {
         try {
             Instant.parse(it).toEpochMilli()
-        } catch (e: DateTimeParseException) {
+        } catch (e: DateTimeException) {
             null
+        } catch (e: ArithmeticException) {
+            null // parses, but does not fit in epoch millis (for example year +300000000)
         }
     }
 
@@ -43,6 +49,20 @@ internal object BlueprintMapper {
     }
 
     fun day(value: String?): DayOfWeek? = DayOfWeek.entries.firstOrNull { it.name == value?.uppercase() }
+
+    /**
+     * Why a backup activity log cannot be restored, or null when it can. An unknown kind is refused
+     * rather than read as COMPLETED, so a future partial log never counts as a full rep.
+     */
+    fun logProblem(dto: ActivityLogDto, metricKnown: Boolean): SkipReason? = when {
+        !metricKnown -> SkipReason.MISSING_REFERENCE
+        instant(dto.occurredAt) == null || date(dto.localDate) == null -> SkipReason.INVALID_DATE
+        strict<LogKind>(dto.kind) == null || dto.count !in 1..MetricRules.MAX_COUNT -> SkipReason.INVALID_SETTINGS
+        else -> null
+    }
+
+    /** Restored XP stays within what one log of [count] units can earn under any rule. */
+    fun clampLogXp(xp: Int, count: Int): Int = xp.coerceIn(0, XpRules.SCHEDULED_ACTIVITY_XP * count)
 
     /** "HH:mm" to minutes after midnight, or null when malformed. */
     fun minuteOfDay(value: String): Int? {

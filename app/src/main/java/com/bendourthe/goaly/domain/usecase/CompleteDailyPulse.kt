@@ -26,8 +26,9 @@ data class DailyPulseAnswers(
 data class PulseSummary(val xpEarned: Int, val pulseXpAwarded: Boolean)
 
 /**
- * Saves today's Daily Pulse in one transaction: replaces only today's Daily Pulse logs (quick logs
- * are never touched or duplicated), adds the optional reflection, and records the session. The
+ * Saves today's Daily Pulse in one transaction: replaces only the Daily Pulse logs of the items it
+ * asks about (quick logs and other Pulse logs are kept, never duplicated), adds the optional
+ * reflection, and records the session. The
  * +15 XP is awarded once per day through the idempotent ritual completion.
  */
 class CompleteDailyPulse(
@@ -39,7 +40,14 @@ class CompleteDailyPulse(
     suspend operator fun invoke(plan: DailyPulsePlan, answers: DailyPulseAnswers, startedAt: Long): Result<PulseSummary> = try {
         val now = calendar.now()
         val summary = transactions.inTransaction {
-            logs.deleteActivityForSourceOnDay(LogSource.DAILY_PULSE, plan.day).getOrThrow()
+            // Replace only the Pulse logs this run rewrites: items it asks about again. Items logged
+            // elsewhere, and metrics that left today's plan (archived, cadence or slot changed),
+            // keep any earlier Pulse log, so a rerun never drops a rep the user already recorded.
+            val rewritten = (plan.sessions.filter { !it.loggedElsewhere }.map { it.metric.id } +
+                plan.habits.filter { !it.loggedElsewhere }.map { it.metric.id }).toSet()
+            logs.getActivityForSourceOnDay(LogSource.DAILY_PULSE, plan.day)
+                .filter { it.metricId in rewritten }
+                .forEach { logs.deleteActivity(it.id).getOrThrow() }
             var xp = 0
             plan.sessions.filter { !it.loggedElsewhere }.forEach { session ->
                 val kind = when (answers.sessions[session.metric.id]) {
