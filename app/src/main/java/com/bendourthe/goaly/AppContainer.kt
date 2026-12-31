@@ -16,6 +16,10 @@ import com.bendourthe.goaly.domain.repository.SettingsRepository
 import com.bendourthe.goaly.domain.repository.TransactionRunner
 import com.bendourthe.goaly.domain.repository.WeekRepository
 import com.bendourthe.goaly.domain.repository.XpRepository
+import com.bendourthe.goaly.domain.time.WeekCalendar
+import com.bendourthe.goaly.domain.usecase.CloseWeeks
+import com.bendourthe.goaly.domain.usecase.ObserveDialState
+import com.bendourthe.goaly.domain.usecase.QuickLog
 import java.time.Clock
 
 /**
@@ -47,5 +51,15 @@ class AppContainer(
             dataStore = DataStoreSettingsRepository.createDataStore(context),
             hasAnyActivity = { logRepository.hasAnyActivity() },
         )
+    }
+
+    val weekCalendar: WeekCalendar by lazy { WeekCalendar(clock) }
+
+    val closeWeeks: CloseWeeks by lazy { CloseWeeks(goalRepository, logRepository, weekRepository, weekCalendar) }
+
+    val quickLog: QuickLog by lazy { QuickLog(goalRepository, logRepository, weekCalendar) }
+
+    val observeDialState: ObserveDialState by lazy {
+        ObserveDialState(goalRepository, logRepository, weekRepository, xpRepository, settingsRepository, closeWeeks, weekCalendar)
     }
 }
