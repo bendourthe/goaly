@@ -26,7 +26,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 - **[WN-2] Unused resources until later phases**
   - Source phase: Phase 5
   - Plan reference: T023
-  - Reason: 16 `UnusedResources` lint warnings for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
+  - Reason: `UnusedResources` lint warnings (16 after Phase 5, 14 after Phase 6) for utility icons and strings that Phases 6-9 use (archive, drag, edit, shield, status labels).
   - Suggested next step: Phase 10 confirms the count is 0 or removes what stayed unused.
 
 ### Closed

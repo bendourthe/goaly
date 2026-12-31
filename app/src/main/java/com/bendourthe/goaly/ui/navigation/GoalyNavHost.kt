@@ -28,6 +28,15 @@ import androidx.navigation.compose.rememberNavController
 import com.bendourthe.goaly.R
 import com.bendourthe.goaly.ui.components.GoalyTopBar
 import com.bendourthe.goaly.ui.components.PlaceholderPanel
+import com.bendourthe.goaly.ui.goals.ArchivedScreen
+import com.bendourthe.goaly.ui.goals.ArchivedViewModel
+import com.bendourthe.goaly.ui.goals.CategoryEditorScreen
+import com.bendourthe.goaly.ui.goals.CategoryEditorViewModel
+import com.bendourthe.goaly.ui.goals.GoalsActions
+import com.bendourthe.goaly.ui.goals.GoalsScreen
+import com.bendourthe.goaly.ui.goals.GoalsViewModel
+import com.bendourthe.goaly.ui.goals.MetricEditorScreen
+import com.bendourthe.goaly.ui.goals.MetricEditorViewModel
 import com.bendourthe.goaly.ui.settings.SettingsScreen
 import com.bendourthe.goaly.ui.settings.SettingsViewModel
 import com.bendourthe.goaly.ui.theme.GoalyMotion
@@ -82,11 +91,26 @@ fun GoalyNavHost(
                 TabPlaceholder(R.drawable.ic_nav_progress_outlined, R.string.tab_progress, R.string.placeholder_progress_title, R.string.placeholder_progress_body, "v0.4")
             }
             composable<GoalsRoute> {
-                TabPlaceholder(R.drawable.ic_nav_goals_outlined, R.string.tab_goals, R.string.placeholder_goals_title, R.string.placeholder_goals_body, "v0.1") {
-                    IconButton(onClick = { navController.navigate(SettingsRoute) }) {
-                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.action_settings))
-                    }
-                }
+                GoalsScreen(
+                    viewModel = viewModel<GoalsViewModel>(factory = factory),
+                    actions = GoalsActions(
+                        onAddCategory = { navController.navigate(CategoryEditorRoute()) },
+                        onEditCategory = { navController.navigate(CategoryEditorRoute(it)) },
+                        onAddMetric = { navController.navigate(MetricEditorRoute(it)) },
+                        onEditMetric = { categoryId, metricId -> navController.navigate(MetricEditorRoute(categoryId, metricId)) },
+                        onOpenArchived = { navController.navigate(ArchivedRoute) },
+                        onOpenSettings = { navController.navigate(SettingsRoute) },
+                    ),
+                )
+            }
+            composable<ArchivedRoute> {
+                ArchivedScreen(viewModel = viewModel<ArchivedViewModel>(factory = factory), onBack = navController::popBackStack)
+            }
+            composable<CategoryEditorRoute> { entry ->
+                CategoryEditorScreen(viewModel = viewModel<CategoryEditorViewModel>(viewModelStoreOwner = entry, factory = factory), onDone = { navController.popBackStack() })
+            }
+            composable<MetricEditorRoute> { entry ->
+                MetricEditorScreen(viewModel = viewModel<MetricEditorViewModel>(viewModelStoreOwner = entry, factory = factory), onDone = { navController.popBackStack() })
             }
             composable<SettingsRoute> {
                 SettingsScreen(viewModel = viewModel<SettingsViewModel>(factory = factory), onBack = navController::popBackStack)

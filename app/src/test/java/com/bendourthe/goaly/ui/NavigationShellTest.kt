@@ -48,7 +48,7 @@ class NavigationShellTest {
         compose.onNodeWithText("Progress").performClick()
         compose.onNodeWithText("The long view").assertIsDisplayed()
         compose.onNodeWithText("Goals").performClick()
-        compose.onNodeWithText("Your goals").assertIsDisplayed()
+        compose.onNodeWithText("No categories yet").assertIsDisplayed()
 
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Dark").performClick()
