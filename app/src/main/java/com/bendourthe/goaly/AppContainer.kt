@@ -1,14 +1,51 @@
 package com.bendourthe.goaly
 
 import android.content.Context
+import com.bendourthe.goaly.data.db.GoalyDatabase
+import com.bendourthe.goaly.data.db.RoomTransactionRunner
+import com.bendourthe.goaly.data.repository.RoomGoalRepository
+import com.bendourthe.goaly.data.repository.RoomLogRepository
+import com.bendourthe.goaly.data.repository.RoomRitualRepository
+import com.bendourthe.goaly.data.repository.RoomWeekRepository
+import com.bendourthe.goaly.data.repository.RoomXpRepository
+import com.bendourthe.goaly.data.settings.DataStoreSettingsRepository
+import com.bendourthe.goaly.domain.repository.GoalRepository
+import com.bendourthe.goaly.domain.repository.LogRepository
+import com.bendourthe.goaly.domain.repository.RitualRepository
+import com.bendourthe.goaly.domain.repository.SettingsRepository
+import com.bendourthe.goaly.domain.repository.TransactionRunner
+import com.bendourthe.goaly.domain.repository.WeekRepository
+import com.bendourthe.goaly.domain.repository.XpRepository
 import java.time.Clock
 
 /**
  * Builds every app-wide object once (manual dependency injection, MileStone pattern).
- * Later phases add the database, repositories, and use cases as `by lazy` members.
- * Every class that reads time receives [clock], so tests can control "now".
+ * Members are created lazily on first use. Every class that reads time receives [clock].
  */
 class AppContainer(
-    @Suppress("unused") private val context: Context,
+    private val context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
-)
+) {
+    val database: GoalyDatabase by lazy { GoalyDatabase.build(context) }
+
+    val transactionRunner: TransactionRunner by lazy { RoomTransactionRunner(database) }
+
+    val goalRepository: GoalRepository by lazy {
+        RoomGoalRepository(database.categoryDao(), database.metricDao())
+    }
+
+    val logRepository: LogRepository by lazy { RoomLogRepository(database.logDao()) }
+
+    val ritualRepository: RitualRepository by lazy { RoomRitualRepository(database.ritualDao()) }
+
+    val weekRepository: WeekRepository by lazy { RoomWeekRepository(database.weekDao()) }
+
+    val xpRepository: XpRepository by lazy { RoomXpRepository(database.xpDao()) }
+
+    val settingsRepository: SettingsRepository by lazy {
+        DataStoreSettingsRepository(
+            dataStore = DataStoreSettingsRepository.createDataStore(context),
+            hasAnyActivity = { logRepository.hasAnyActivity() },
+        )
+    }
+}

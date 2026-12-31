@@ -1,0 +1,8 @@
+# Keep shell scripts on LF and Windows scripts on CRLF regardless of core.autocrlf.
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.png binary
+*.ttf binary

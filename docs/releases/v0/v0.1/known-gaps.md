@@ -7,7 +7,7 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
 
 ## v0.1.0
 
-**Summary**: 2 open (1 WN, 1 QG), 0 closed.
+**Summary**: 3 open (1 WN, 1 QG, 1 MT), 0 closed.
 
 ### Open
 
@@ -22,3 +22,9 @@ Tags: `[NI]` not implemented, `[DF]` deferred, `[BG]` bug, `[MT]` missing test, 
   - Plan reference: run start (implement-phase progress reporting)
   - Reason: `status_snapshot.py` refused to build a snapshot for this run: each attempt required another internal field (`started_at`, then a continuation id), so the standard status report could not be rendered. Plain status notes are used instead.
   - Suggested next step: check the snapshot tool's overlay schema against `references/status-snapshot.json` in the Nexus-Hub skill and fix whichever is out of date; retry at the next phase boundary.
+
+- **[MT-1] Consecutive DataStore writes not covered by a local unit test**
+  - Source phase: Phase 2
+  - Plan reference: T010
+  - Reason: on Windows JVM test runs, DataStore cannot replace a file it just wrote (the OS refuses the rename), so each settings test writes once on a fresh file. Android devices and Linux CI do not have this limit.
+  - Suggested next step: Phase 5 theme switching on the emulator exercises repeated writes; Phase 10 CI on Linux can run a multi-write test if one is added.
